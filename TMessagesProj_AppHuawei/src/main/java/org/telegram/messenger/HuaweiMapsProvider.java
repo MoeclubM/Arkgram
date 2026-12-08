@@ -297,7 +297,7 @@ public class HuaweiMapsProvider implements IMapsProvider {
             }
 
             @Override
-            public void setRotation(float rotation) {
+            public void setRotation(int rotation) {
                 marker.setRotation(rotation);
             }
 

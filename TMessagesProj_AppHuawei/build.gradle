@@ -30,19 +30,21 @@ dependencies {
 }
 
 android {
-    compileSdk 36
+    compileSdkVersion 36
     buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
 
 
-    lint {
-        disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
+    lintOptions {
+        disable 'MissingTranslation'
+        disable 'ExtraTranslation'
+        disable 'BlockedPrivateApi'
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
 
         coreLibraryDesugaringEnabled true
     }
@@ -68,7 +70,7 @@ android {
         }
     }
 
-    packaging {
+    packagingOptions {
         jniLibs {
             useLegacyPackaging = true
         }
@@ -82,7 +84,7 @@ android {
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro', 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
         release {
@@ -92,7 +94,7 @@ android {
             minifyEnabled true
             shrinkResources false
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro', 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
     }
@@ -105,7 +107,7 @@ android {
         manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
     }
 
-    flavorDimensions = ["minApi"]
+    flavorDimensions "minApi"
 
     productFlavors {
         afat {
@@ -118,14 +120,31 @@ android {
             sourceSets.release {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
             }
+            ext {
+                abiVersionCode = 9
+            }
         }
     }
 
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "app-huawei.apk"
+            output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
+        }
+    }
+
+    variantFilter { variant ->
+        def names = variant.flavors*.name
+        if (variant.buildType.name != "release" && !names.contains("afat")) {
+            setIgnore(true)
+        }
+    }
+
     defaultConfig {
-        minSdk 23
-        targetSdk 36
+        minSdkVersion 23
+        targetSdkVersion 36
         versionName APP_VERSION_NAME
         ndkVersion "27.2.12479018"
 
@@ -147,14 +166,9 @@ android {
     }
     namespace 'org.telegram.messenger.huawei'
 
-    lint {
-        checkReleaseBuilds = false
+    lintOptions {
+        checkReleaseBuilds false
     }
-}
-
-// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
-telegramApp {
-    apkName = "app-huawei.apk"
 }
 
 apply plugin: 'com.google.gms.google-services'
