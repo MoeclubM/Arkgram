@@ -11918,7 +11918,7 @@ public class ChatActivity extends BaseFragment implements
             if (!checked) {
                 int currentCount = filter != null ? filter.alwaysShow.size() : 0;
                 int totalCount = currentCount + alwaysShow.size();
-                if ((totalCount > getMessagesController().dialogFiltersChatsLimitDefault && !getUserConfig().isPremium()) || totalCount > getMessagesController().dialogFiltersChatsLimitPremium) {
+                if ((totalCount > getMessagesController().config.dialogFiltersChatsLimitDefault.get() && !getUserConfig().isPremium()) || totalCount > getMessagesController().config.dialogFiltersChatsLimitPremium.get()) {
                     showDialog(new LimitReachedBottomSheet(ChatActivity.this, getParentActivity(), LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null));
                     return;
                 }

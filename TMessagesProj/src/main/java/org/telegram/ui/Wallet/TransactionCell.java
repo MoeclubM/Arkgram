@@ -143,7 +143,7 @@ public class TransactionCell extends FrameLayout implements Theme.Colorable {
         badgeView.setColorFilter(0xFFFFFFFF);
         badgeView.setVisibility(View.GONE);
         badgeBackground.setShape(GradientDrawable.OVAL);
-        badgeBackground.setColor(IconBackgroundColors.BLUE.bottom);
+        badgeBackground.setColor(IconBackgroundColors.SAND_LIGHT.bottom);
         badgeView.setBackground(badgeBackground);
         addView(badgeView, LayoutHelper.createFrame(20, 20, Gravity.LEFT | Gravity.TOP, 13 + 46 - 18, 12 + 46 - 18, 0, 0));
 
@@ -312,13 +312,13 @@ public class TransactionCell extends FrameLayout implements Theme.Colorable {
         } else if (onchain != null) {
             // design "OfferTransactions · Wallet": the other side's address over the gift with its status
             avatarView.setVisibility(View.GONE);
-            setIconColor(onchain.green ? IconBackgroundColors.GREEN : IconBackgroundColors.BLUE);
+            setIconColor(onchain.green ? IconBackgroundColors.GREEN : IconBackgroundColors.SAND_LIGHT);
             iconView.setImageResource(onchain.icon);
             // no counterparty (Buy, ChangePrice, Delist): the market, not "Fragment", as fixed price sales aren't on Fragment
             titleView.setText(TextUtils.isEmpty(transaction.peer.address) ? getString(R.string.WalletOnchainGiftTitle) : addressTitle(addressFormatter, transaction.peer.address));
         } else if (transaction.peer instanceof EarningsWithdrawPeer) {
             avatarView.setVisibility(View.GONE);
-            setIconColor(IconBackgroundColors.BLUE);
+            setIconColor(IconBackgroundColors.SAND_LIGHT);
             iconView.setImageResource(R.drawable.wallet_transaction_out);
             titleView.setText(TextUtils.isEmpty(transaction.peer.address) ? getString(R.string.WalletUnknown) : addressTitle(addressFormatter, transaction.peer.address));
         } else if (transaction.peer instanceof TL_wallet.walletTransactionPeerOnramp) {
@@ -338,7 +338,7 @@ public class TransactionCell extends FrameLayout implements Theme.Colorable {
             final boolean deposit = ((TL_wallet.walletTransactionPeerStaking) transaction.peer).action instanceof TL_wallet.walletStakingActionDeposit;
             incoming = !deposit;
             avatarView.setVisibility(View.GONE);
-            setIconColor(deposit ? IconBackgroundColors.BLUE : IconBackgroundColors.GREEN);
+            setIconColor(deposit ? IconBackgroundColors.SAND_LIGHT : IconBackgroundColors.GREEN);
             iconView.setImageResource(deposit ? R.drawable.wallet_transaction_out : R.drawable.wallet_transaction_in);
             titleView.setText(getString(R.string.WalletStakingRowTitle));
         } else {

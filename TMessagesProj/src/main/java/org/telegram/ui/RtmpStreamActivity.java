@@ -561,7 +561,7 @@ public class RtmpStreamActivity extends Dialog implements NotificationCenter.Not
         if (service != null) {
             service.registerStateListener(this);
         }
-        parentActivity.addOnUserLeaveHintListener(onUserLeaveHintListener);
+        parentActivity.addTelegramOnUserLeaveHintListener(onUserLeaveHintListener);
 
         // the floating window gives the stream back to its screen
         RtmpStreamPipContent.onSheetShown();
@@ -615,7 +615,7 @@ public class RtmpStreamActivity extends Dialog implements NotificationCenter.Not
         if (service != null) {
             service.unregisterStateListener(this);
         }
-        parentActivity.removeOnUserLeaveHintListener(onUserLeaveHintListener);
+        parentActivity.removeTelegramOnUserLeaveHintListener(onUserLeaveHintListener);
         parentActivity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         try {
             super.dismiss();
