@@ -16,31 +16,34 @@ import java.util.concurrent.atomic.AtomicReference;
 public class GroupCallInitializationTest {
     @Test
     public void createsGroupAndConferenceOnNativeAudioThreads() throws Exception {
-        for (boolean conference : new boolean[]{false, true}) {
-            CountDownLatch ready = new CountDownLatch(1);
-            AtomicReference<String> joinPayload = new AtomicReference<>();
-            File log = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
-                    "group-call-initialization-" + conference + ".log");
-            NativeInstance instance = NativeInstance.makeGroup(log.getAbsolutePath(), 0, false, true,
-                    (ssrc, payload) -> {
-                        joinPayload.set(payload);
-                        ready.countDown();
-                    },
-                    (uids, levels, voice) -> {},
-                    (task, ssrcs) -> {},
-                    (timestamp, duration, channel, quality) -> {},
-                    (timestamp, duration, channel, quality) -> {},
-                    task -> {}, conference);
-            try {
-                instance.resetGroupInstance(true, false);
-                assertTrue("Native group call did not produce a join payload; conference=" + conference,
-                        ready.await(30, TimeUnit.SECONDS));
-                JSONObject payload = new JSONObject(joinPayload.get());
-                assertNotEquals(0, payload.getInt("ssrc"));
-                assertTrue(payload.getString("ufrag").length() > 0);
-                assertTrue(payload.getString("pwd").length() > 0);
-            } finally {
-                instance.stopGroup();
+        // Both engines can be selected by the app's group call configuration.
+        for (boolean referenceEngine : new boolean[]{true, false}) {
+            for (boolean conference : new boolean[]{false, true}) {
+                String engine = referenceEngine ? GroupCallEngine.NAME_REFERENCE : GroupCallEngine.NAME_CUSTOM;
+                CountDownLatch ready = new CountDownLatch(1);
+                AtomicReference<String> joinPayload = new AtomicReference<>();
+                File log = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                        "group-call-initialization-" + engine + "-" + conference + ".log");
+                NativeInstance instance = NativeInstance.makeGroup(log.getAbsolutePath(), 0, false, true,
+                        (ssrc, payload) -> {
+                            joinPayload.set(payload);
+                            ready.countDown();
+                        },
+                        (uids, levels, voice) -> {},
+                        (task, ssrcs) -> {},
+                        conference, CallAudioDevice.MODE_JAVA, referenceEngine, OpusDred.GroupSettings.NONE);
+                try {
+                    instance.resetGroupInstance(true, false);
+                    String scenario = engine + ", conference=" + conference;
+                    assertTrue("Native group call did not produce a join payload for " + scenario,
+                            ready.await(30, TimeUnit.SECONDS));
+                    JSONObject payload = new JSONObject(joinPayload.get());
+                    assertNotEquals(scenario, 0, payload.getInt("ssrc"));
+                    assertTrue(scenario, payload.getString("ufrag").length() > 0);
+                    assertTrue(scenario, payload.getString("pwd").length() > 0);
+                } finally {
+                    instance.stopGroup();
+                }
             }
         }
     }
