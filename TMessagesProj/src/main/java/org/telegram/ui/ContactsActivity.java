@@ -408,7 +408,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 measureChildWithMargins(simpleActionBar, widthMeasureSpec, 0, heightMeasureSpec, 0);
-                ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = simpleActionBar.getMeasuredHeight();
+                // where the list content starts: under the header, or under the embedding screen's one (block user picker)
+                ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = ((MarginLayoutParams) listView.getLayoutParams()).topMargin + listView.getPaddingTop();
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
             }
 
@@ -1412,10 +1413,10 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             return;
         }
         ItemOptions.makeOptions(this, otherItem)
-            .add(R.drawable.msg_discussion, getString(R.string.MainTabsChats), () -> openMainTabsTab(MainTabsActivity.POSITION_CHATS))
-            .add(R.drawable.msg_contacts_name, getString(R.string.MainTabsContacts), () -> openMainTabsTab(MainTabsActivity.POSITION_CONTACTS))
-            .add(getUserConfig().showCallsTab ? R.drawable.msg_calls : R.drawable.msg_settings_old, getString(getUserConfig().showCallsTab ? R.string.MainTabsCalls : R.string.Settings), () -> openMainTabsTab(MainTabsActivity.POSITION_CALLS_OR_SETTINGS))
-            .add(R.drawable.msg_openprofile, getString(R.string.MainTabsProfile), () -> openMainTabsTab(MainTabsActivity.POSITION_PROFILE))
+            .add(R.drawable.msg_discussion, getString(R.string.MainTabsChats), () -> openMainTabsTab(MainTabsActivity.INDEX_CHATS))
+            .add(R.drawable.msg_contacts_name, getString(R.string.MainTabsContacts), () -> openMainTabsTab(MainTabsActivity.INDEX_CONTACTS))
+            .add(getMessagesController().callsTabShown() ? R.drawable.msg_calls : R.drawable.msg_settings_old, getString(getMessagesController().callsTabShown() ? R.string.MainTabsCalls : R.string.Settings), () -> openMainTabsTab(MainTabsActivity.INDEX_SETTINGS))
+            .add(R.drawable.msg_openprofile, getString(R.string.MainTabsProfile), () -> openMainTabsTab(MainTabsActivity.INDEX_PROFILE))
             .show();
     }
 

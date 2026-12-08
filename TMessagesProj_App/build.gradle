@@ -57,17 +57,12 @@ def ciAbiFilters = String.valueOf(project.findProperty('CI_ABI_FILTERS') ?: "")
         .collect { it.trim() }
         .findAll { !it.isEmpty() }
 def selectedAbiFilters = ciAbiFilters.isEmpty() ? defaultAbiFilters : ciAbiFilters
-def abiVersionCodes = [
-    bundleAfat     : 1,
-    bundleAfat_SDK23: 2,
-    afat           : 9,
-]
 
 android {
-    compileSdk = 36
+    compileSdk 36
+    buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
-
 
 
     compileOptions {
@@ -98,7 +93,7 @@ android {
         }
     }
 
-    packagingOptions {
+    packaging {
         jniLibs {
             useLegacyPackaging = true
         }
@@ -164,7 +159,7 @@ android {
         manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
     }
 
-    flavorDimensions "minApi"
+    flavorDimensions = ["minApi"]
 
     productFlavors {
         bundleAfat {
@@ -172,18 +167,6 @@ android {
                 abiFilters(*selectedAbiFilters)
             }
             buildConfigField "boolean", "BUNDLE", "true"
-        }
-        bundleAfat_SDK23 {
-            ndk {
-                abiFilters(*selectedAbiFilters)
-            }
-            sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
-            }
-            sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
-            }
-            minSdk = 24
             buildConfigField "boolean", "BUNDLE", "true"
         }
         afat {
@@ -237,23 +220,3 @@ android {
     }
 
 }
-
-androidComponents {
-    beforeVariants(selector().all()) { variantBuilder ->
-        def flavorNames = variantBuilder.productFlavors.collect { it.second }
-        def allowNonRelease = flavorNames.contains("afat") || (variantBuilder.buildType == "beta" && flavorNames.contains("bundleAfat"))
-        if (variantBuilder.buildType != "release" && !allowNonRelease) {
-            variantBuilder.enable = false
-        }
-    }
-
-    onVariants(selector().all()) { variant ->
-        def abiVersionCode = abiVersionCodes[variant.flavorName]
-        if (abiVersionCode != null) {
-            variant.outputs.each { output ->
-                output.versionCode.set(appVersionCode * 10 + abiVersionCode)
-            }
-        }
-    }
-}
-

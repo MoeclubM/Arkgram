@@ -28,6 +28,8 @@ public class MessageCustomParamsHelper {
             !message.voiceTranscriptionRated &&
             !message.voiceTranscriptionForce &&
             message.voiceTranscriptionId == 0 &&
+            !message.voiceTranscriptionLocal &&
+            message.voiceTranscriptionWords == null &&
             !message.premiumEffectWasPlayed &&
             message.originalLanguage == null &&
             message.translatedToLanguage == null &&
@@ -46,6 +48,8 @@ public class MessageCustomParamsHelper {
         toMessage.voiceTranscriptionForce = fromMessage.voiceTranscriptionForce;
         toMessage.voiceTranscriptionRated = fromMessage.voiceTranscriptionRated;
         toMessage.voiceTranscriptionId = fromMessage.voiceTranscriptionId;
+        toMessage.voiceTranscriptionLocal = fromMessage.voiceTranscriptionLocal;
+        toMessage.voiceTranscriptionWords = fromMessage.voiceTranscriptionWords;
         toMessage.premiumEffectWasPlayed = fromMessage.premiumEffectWasPlayed;
         toMessage.originalLanguage = fromMessage.originalLanguage;
         toMessage.translatedToLanguage = fromMessage.translatedToLanguage;
@@ -126,6 +130,8 @@ public class MessageCustomParamsHelper {
             flags = setFlag(flags, FLAG_30, message.flexTranslationServiceKey != null);
             flags = setFlag(flags, FLAG_31, message.flexSummaryServiceKey != null);
             flags = setFlag(flags, FLAG_14, isCommentEncryptionPreparing(message));
+            flags = setFlag(flags, FLAG_15, message.voiceTranscriptionLocal);
+            flags = setFlag(flags, FLAG_16, message.voiceTranscriptionWords != null);
         }
 
         @Override
@@ -180,6 +186,12 @@ public class MessageCustomParamsHelper {
             }
             if (hasFlag(flags, FLAG_30)) stream.writeString(message.flexTranslationServiceKey);
             if (hasFlag(flags, FLAG_31)) stream.writeString(message.flexSummaryServiceKey);
+            if (hasFlag(flags, FLAG_16)) {
+                stream.writeInt32(message.voiceTranscriptionWords.length);
+                for (int w : message.voiceTranscriptionWords) {
+                    stream.writeInt32(w);
+                }
+            }
         }
 
         @Override
@@ -237,6 +249,16 @@ public class MessageCustomParamsHelper {
             }
             if (hasFlag(flags, FLAG_30)) message.flexTranslationServiceKey = stream.readString(exception);
             if (hasFlag(flags, FLAG_31)) message.flexSummaryServiceKey = stream.readString(exception);
+            message.voiceTranscriptionLocal = hasFlag(flags, FLAG_15);
+            if (hasFlag(flags, FLAG_16)) {
+                final int n = stream.readInt32(exception);
+                message.voiceTranscriptionWords = new int[n];
+                for (int i = 0; i < n; i++) {
+                    message.voiceTranscriptionWords[i] = stream.readInt32(exception);
+                }
+            } else {
+                message.voiceTranscriptionWords = null;
+            }
         }
 
     }

@@ -53,15 +53,12 @@ def releaseKeyAlias = getSigningValue('RELEASE_KEY_ALIAS')
 def releaseKeyPassword = getSigningValue('RELEASE_KEY_PASSWORD')
 def appVersionCode = Integer.parseInt(String.valueOf(project.findProperty('STANDALONE_VERSION_CODE') ?: APP_VERSION_CODE))
 def appVersionName = String.valueOf(project.findProperty('APP_VERSION_NAME') ?: APP_VERSION_NAME)
-def abiVersionCodes = [
-    afat: 9,
-]
 
 android {
-    compileSdk = 36
+    compileSdk 36
+    buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
-
 
 
     compileOptions {
@@ -92,7 +89,7 @@ android {
         }
     }
 
-    packagingOptions {
+    packaging {
         jniLibs {
             useLegacyPackaging = true
         }
@@ -129,7 +126,7 @@ android {
         manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
     }
 
-    flavorDimensions "minApi"
+    flavorDimensions = ["minApi"]
 
     productFlavors {
         afat {
@@ -172,22 +169,3 @@ android {
     }
 
 }
-
-androidComponents {
-    beforeVariants(selector().all()) { variantBuilder ->
-        def flavorNames = variantBuilder.productFlavors.collect { it.second }
-        if (variantBuilder.buildType != "release" && !flavorNames.contains("afat")) {
-            variantBuilder.enable = false
-        }
-    }
-
-    onVariants(selector().all()) { variant ->
-        def abiVersionCode = abiVersionCodes[variant.flavorName]
-        if (abiVersionCode != null) {
-            variant.outputs.each { output ->
-                output.versionCode.set(appVersionCode * 10 + abiVersionCode)
-            }
-        }
-    }
-}
-
