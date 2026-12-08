@@ -4,21 +4,12 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
-import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.EditTextBoldCursor;
-import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.TranslateAlert2;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -56,7 +47,7 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
         if (FlexConfig.getTranslationProvider() == FlexConfig.TRANSLATION_PROVIDER_DEEPL) {
             items.add(UItem.asHeader(getString(R.string.FlexTranslationProviderConfig)));
             items.add(UItem.asButton(ID_DEEPL_API_URL, R.drawable.msg2_data, getString(R.string.FlexTranslationDeepLApiUrl), FlexConfig.getDeepLApiUrl()));
-            items.add(UItem.asButton(ID_DEEPL_API_KEY, R.drawable.msg_translate, getString(R.string.FlexTranslationDeepLApiKey), formatSecretValue(FlexConfig.getDeepLApiKey())));
+            items.add(UItem.asButton(ID_DEEPL_API_KEY, R.drawable.msg_translate, getString(R.string.FlexTranslationDeepLApiKey), FlexSettingsTextInput.maskSecret(FlexConfig.getDeepLApiKey(), R.string.FlexTranslationNotSet)));
             items.add(UItem.asShadow(getString(R.string.FlexTranslationDeepLApiUrlHint)));
         } else if (FlexConfig.getTranslationProvider() == FlexConfig.TRANSLATION_PROVIDER_LLM) {
             items.add(UItem.asHeader(getString(R.string.FlexTranslationProviderConfig)));
@@ -80,12 +71,12 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_TARGET_LANGUAGE) {
             showLanguageDialog();
         } else if (item.id == ID_DEEPL_API_URL) {
-            showTextValueDialog(getString(R.string.FlexTranslationDeepLApiUrl), getString(R.string.FlexTranslationDeepLApiUrlHint), FlexConfig.getDeepLApiUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiUrl), getString(R.string.FlexTranslationDeepLApiUrlHint), FlexConfig.getDeepLApiUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexTranslationClearValue, value -> {
                 FlexConfig.setDeepLApiUrl(value);
                 listView.adapter.update(true);
             });
         } else if (item.id == ID_DEEPL_API_KEY) {
-            showTextValueDialog(getString(R.string.FlexTranslationDeepLApiKey), null, FlexConfig.getDeepLApiKey(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiKey), null, FlexConfig.getDeepLApiKey(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexTranslationClearValue, value -> {
                 FlexConfig.setDeepLApiKey(value);
                 listView.adapter.update(true);
             });
@@ -150,15 +141,6 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
         return getString(R.string.FlexTranslationProviderTelegram);
     }
 
-    private CharSequence formatSecretValue(String value) {
-        if (TextUtils.isEmpty(value)) {
-            return getString(R.string.FlexTranslationNotSet);
-        }
-        if (value.length() <= 4) {
-            return "****";
-        }
-        return "****" + value.substring(value.length() - 4);
-    }
 
     private CharSequence getLlmSettingsValue() {
         String model = FlexConfig.getLlmModel();
@@ -166,49 +148,4 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
         return TextUtils.isEmpty(model) ? provider : provider + " / " + model;
     }
 
-    private void showTextValueDialog(String title, String hint, String value, int inputType, Utilities.Callback<String> onSave) {
-        if (getContext() == null) {
-            return;
-        }
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle(title);
-
-        LinearLayout container = new LinearLayout(getContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-
-        if (!TextUtils.isEmpty(hint)) {
-            TextView hintView = new TextView(getContext());
-            hintView.setText(hint);
-            hintView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            hintView.setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider));
-            container.addView(hintView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 4, 24, 12));
-        }
-
-        EditTextBoldCursor editText = new EditTextBoldCursor(getContext());
-        editText.setInputType(inputType);
-        editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        editText.setText(value);
-        editText.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider));
-        editText.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourceProvider));
-        editText.setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor, resourceProvider));
-        editText.setLineColors(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourceProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider), Theme.getColor(Theme.key_text_RedRegular, resourceProvider));
-        editText.setSingleLine(true);
-        editText.setFocusable(true);
-        editText.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        editText.setBackgroundDrawable(null);
-        container.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 0, 24, 12));
-
-        builder.setView(container);
-        builder.setWidth(AndroidUtilities.dp(292));
-        builder.setPositiveButton(getString(R.string.Done), (dialog, which) -> onSave.run(editText.getText().toString().trim()));
-        builder.setNegativeButton(getString(R.string.Cancel), null);
-        if (!TextUtils.isEmpty(value)) {
-            builder.setNeutralButton(getString(R.string.FlexTranslationClearValue), (dialog, which) -> onSave.run(""));
-        }
-
-        AlertDialog dialog = builder.create();
-        showDialog(dialog);
-        editText.setSelection(editText.getText().length());
-    }
 }

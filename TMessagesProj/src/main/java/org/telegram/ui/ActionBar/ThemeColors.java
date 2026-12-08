@@ -339,7 +339,6 @@ public class ThemeColors {
         defaultColors[key_chat_compact_inTranscribeButton] = 0xFF1A1D21;
         defaultColors[key_chat_compact_outTranscribeButton] = 0xFF1A1D21;
         defaultColors[key_chat_compact_spokenWord] = 0xFF1A1D21;
-        defaultColors[key_chat_outSpokenWord] = 0xff78c272;
         defaultColors[key_chat_compact_outAccent] = 0xFF1A1D21;
         defaultColors[key_chat_compact_outAccentFill] = 0xFF1A1D21;
         defaultColors[key_chat_compact_outAccentIcon] = 0xFFFFFFFF;
@@ -469,6 +468,8 @@ public class ThemeColors {
         defaultColors[key_chat_outVoiceSeekbarSelected] = 0xFFDDC296;
         defaultColors[key_chat_inVoiceSeekbarFill] = TELEGRAM_COLOR;
         defaultColors[key_chat_outVoiceSeekbarFill] = 0xFFC2A372;
+        // Match the outgoing voice waveform, including the default transcription highlight.
+        defaultColors[key_chat_outSpokenWord] = defaultColors[key_chat_outVoiceSeekbarFill];
         defaultColors[key_chat_inFileProgress] = 0xffebf0f5;
         defaultColors[key_chat_outFileProgress] = 0xFFF2E1C6;
         defaultColors[key_chat_inFileProgressSelected] = 0xFFF4E5CD;

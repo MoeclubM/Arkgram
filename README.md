@@ -2,6 +2,8 @@
 
 基于 [Telegram Android](https://github.com/DrKLO/Telegram) 的非官方客户端，保留原版聊天功能，提供额外的账号、翻译、AI 和界面设置。当前基于 Telegram **13.4.6 (7421)**。
 
+默认浅色与深色主题沿用米黄色强调色。主题文件、应用内控件与系统控件使用各自的颜色配置，升级后会从新版 APK 刷新内置主题资源。
+
 [Google Play](https://play.google.com/store/apps/details?id=moe.telecom.arkgram) · [下载最新 Release](https://github.com/MoeclubM/Arkgram/releases/latest) · [隐私政策](https://www.telecom.moe/arkgram/privacy/) · [问题反馈](https://github.com/MoeclubM/Arkgram/issues)
 
 ## 下载与版本

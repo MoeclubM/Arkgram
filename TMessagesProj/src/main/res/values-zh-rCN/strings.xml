@@ -16,7 +16,6 @@
     <string name="ReviewDemoCompose">本地演示消息</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">自定义功能与快捷入口</string>
-    <string name="FlexFeatures">功能</string>
     <string name="FlexQuickAccess">快捷入口</string>
     <string name="FlexFeaturesInfo">通话相关更改会在新通话中生效。</string>
     <string name="FlexChatSettingsInfo">聊天输入与消息显示选项。</string>
@@ -50,10 +49,7 @@
     <string name="FlexAdBlockKeywordsHint">关键词按条添加。命中的消息会在本地隐藏。</string>
     <string name="FlexAdBlockKeywordHint">关键词</string>
     <string name="FlexAdBlockAddKeyword">添加关键词</string>
-    <string name="FlexAdBlockRemoveKeyword">删除关键词</string>
     <string name="FlexAdBlockRules">屏蔽规则</string>
-    <string name="FlexAdBlockBlockedMessages">已屏蔽广告/消息</string>
-    <string name="FlexAdBlockBlockedUsers">已屏蔽用户</string>
     <string name="FlexAdBlockClearRules">清空屏蔽规则</string>
     <string name="FlexAdBlockClearRulesConfirm">要清空所有自定义关键词、已屏蔽广告、已屏蔽消息和已屏蔽用户规则吗？</string>
     <string name="FlexAdBlockRulesCleared">屏蔽规则已清空</string>
@@ -67,7 +63,6 @@
     <string name="FlexClearTelegramBlocklist">清空 Telegram 黑名单</string>
     <string name="FlexClearTelegramBlocklistConfirm">要解除 Telegram 自带黑名单中的全部用户和群组吗？</string>
     <string name="FlexTelegramBlocklistCleared">Telegram 黑名单已清空：%1$d</string>
-    <string name="FlexAdBlockClearMessages">清空已屏蔽消息</string>
     <string name="FlexAdBlockInfo">过滤只在本地生效；赞助广告可单独全部隐藏。消息菜单可添加消息和用户规则，此处可逐条删除规则。</string>
     <string name="FlexBlockThisAd">屏蔽此广告</string>
     <string name="FlexTranslationSettings">翻译</string>
@@ -101,18 +96,11 @@
     <string name="FlexTranslationDeepLApiUrl">DeepL API URL</string>
     <string name="FlexTranslationDeepLApiKey">DeepL API Key</string>
     <string name="FlexTranslationDeepLApiUrlHint">默认值：https://api-free.deepl.com/v2/translate</string>
-    <string name="FlexTranslationLlmApiUrl">LLM API URL</string>
-    <string name="FlexTranslationLlmApiKey">LLM API Key</string>
-    <string name="FlexTranslationLlmModel">LLM 模型</string>
-    <string name="FlexTranslationLlmApiUrlHint">输入完整的 chat completions 接口 URL。</string>
-    <string name="FlexTranslationLlmModelHint">输入用于翻译的模型名称。</string>
     <string name="FlexTranslationNotSet">未设置</string>
     <string name="FlexTranslationClearValue">清除</string>
     <string name="FlexTranslationLlmSettings">翻译 LLM</string>
     <string name="FlexTranslationLlmSettingsInfo">从共享提供商列表中选择一个已配置模型，然后设置翻译请求使用的提示词。</string>
     <string name="FlexTranslationDeepLApiKeyMissing">未设置 DeepL API Key。</string>
-    <string name="FlexTranslationLlmApiUrlMissing">未设置 LLM API URL。</string>
-    <string name="FlexTranslationLlmModelMissing">未设置 LLM 模型。</string>
     <string name="FlexTranslationInvalidResponse">翻译提供商返回了无效响应。</string>
     <string name="FlexTranslationRequestFailed">翻译请求失败。</string>
     <string name="FlexTranslationInfo">选择要使用的翻译提供商。外部提供商需要你自行提供 API 凭据。</string>
@@ -120,7 +108,6 @@
     <string name="FlexLlmSettingsInfo">配置共享端点、API Key 和模型列表。翻译、聊天摘要和 Telegram AI 功能可分别选择模型。</string>
     <string name="FlexLlmFeatures">功能</string>
     <string name="FlexLlmProviders">提供商</string>
-    <string name="FlexLlmProvider">LLM 提供商</string>
     <string name="FlexLlmProviderConfig">LLM 提供商设置</string>
     <string name="FlexLlmProviderCustom">自定义</string>
     <string name="FlexLlmProviderOpenAi">OpenAI</string>

@@ -11621,7 +11621,6 @@
     <string name="BrowserSettingsOpenModeInfo">Choose how regular web links are opened by default.</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Custom features and quick access</string>
-    <string name="FlexFeatures">Features</string>
     <string name="FlexQuickAccess">Quick Access</string>
     <string name="FlexFeaturesInfo">Call changes apply to new calls.</string>
     <string name="FlexChatSettingsInfo">Chat input and message display options.</string>
@@ -11654,10 +11653,7 @@
     <string name="FlexAdBlockKeywordsHint">Keywords are added one by one. Matching messages are hidden locally.</string>
     <string name="FlexAdBlockKeywordHint">Keyword</string>
     <string name="FlexAdBlockAddKeyword">Add Keyword</string>
-    <string name="FlexAdBlockRemoveKeyword">Remove Keyword</string>
     <string name="FlexAdBlockRules">Block Rules</string>
-    <string name="FlexAdBlockBlockedMessages">Blocked Ads / Messages</string>
-    <string name="FlexAdBlockBlockedUsers">Blocked Users</string>
     <string name="FlexAdBlockClearRules">Clear Block Rules</string>
     <string name="FlexAdBlockClearRulesConfirm">Clear all custom keywords, blocked ads, blocked messages, and blocked user rules?</string>
     <string name="FlexAdBlockRulesCleared">Block rules cleared</string>
@@ -11671,7 +11667,6 @@
     <string name="FlexClearTelegramBlocklist">Clear Telegram Blocklist</string>
     <string name="FlexClearTelegramBlocklistConfirm">Unblock every user and chat in Telegram\'s built-in blocklist?</string>
     <string name="FlexTelegramBlocklistCleared">Telegram blocklist cleared: %1$d</string>
-    <string name="FlexAdBlockClearMessages">Clear Blocked Messages</string>
     <string name="FlexAdBlockInfo">Filtering is local. Sponsored ads can be hidden together. Add message and user rules from the message menu; remove individual rules here.</string>
     <string name="FlexBlockThisAd">Block This Ad</string>
     <string name="FlexTranslationSettings">Translation</string>
@@ -11705,18 +11700,11 @@
     <string name="FlexTranslationDeepLApiUrl">DeepL API URL</string>
     <string name="FlexTranslationDeepLApiKey">DeepL API Key</string>
     <string name="FlexTranslationDeepLApiUrlHint">Default: https://api-free.deepl.com/v2/translate</string>
-    <string name="FlexTranslationLlmApiUrl">LLM API URL</string>
-    <string name="FlexTranslationLlmApiKey">LLM API Key</string>
-    <string name="FlexTranslationLlmModel">LLM Model</string>
-    <string name="FlexTranslationLlmApiUrlHint">Enter a complete chat completions endpoint URL.</string>
-    <string name="FlexTranslationLlmModelHint">Enter the model name used for translation.</string>
     <string name="FlexTranslationNotSet">Not set</string>
     <string name="FlexTranslationClearValue">Clear</string>
     <string name="FlexTranslationLlmSettings">Translation LLM</string>
     <string name="FlexTranslationLlmSettingsInfo">Choose one configured model from the shared provider list, then set the prompt used for translation requests.</string>
     <string name="FlexTranslationDeepLApiKeyMissing">DeepL API key is not set.</string>
-    <string name="FlexTranslationLlmApiUrlMissing">LLM API URL is not set.</string>
-    <string name="FlexTranslationLlmModelMissing">LLM model is not set.</string>
     <string name="FlexTranslationInvalidResponse">The translation provider returned an invalid response.</string>
     <string name="FlexTranslationRequestFailed">The translation request failed.</string>
     <string name="FlexTranslationInfo">Choose the translation provider to use. External providers require your own API credentials.</string>
@@ -11724,7 +11712,6 @@
     <string name="FlexLlmSettingsInfo">Configure shared endpoints, API keys and model lists. Translation, chat summaries and Telegram AI features select their models separately.</string>
     <string name="FlexLlmFeatures">Features</string>
     <string name="FlexLlmProviders">Providers</string>
-    <string name="FlexLlmProvider">LLM Provider</string>
     <string name="FlexLlmProviderConfig">LLM Provider Settings</string>
     <string name="FlexLlmProviderCustom">Custom</string>
     <string name="FlexLlmProviderOpenAi">OpenAI</string>

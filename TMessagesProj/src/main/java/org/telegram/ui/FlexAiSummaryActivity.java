@@ -5,11 +5,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.app.DatePickerDialog;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
@@ -20,13 +16,9 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserObject;
-import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
-import org.telegram.ui.Components.EditTextBoldCursor;
-import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.TranslateAlert2;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -147,7 +139,7 @@ public class FlexAiSummaryActivity extends UniversalFragment {
     }
 
     private void showMessageCountDialog() {
-        showTextValueDialog(getString(R.string.FlexAiSummaryMessageCount), getString(R.string.FlexAiSummaryMessageCountHint), String.valueOf(recentMessageCount), InputType.TYPE_CLASS_NUMBER, false, value -> {
+        FlexSettingsTextInput.show(this, getString(R.string.FlexAiSummaryMessageCount), getString(R.string.FlexAiSummaryMessageCountHint), String.valueOf(recentMessageCount), InputType.TYPE_CLASS_NUMBER, false, 0, value -> {
             int parsedCount;
             try {
                 parsedCount = Integer.parseInt(value);
@@ -485,47 +477,6 @@ public class FlexAiSummaryActivity extends UniversalFragment {
         return (int) (System.currentTimeMillis() / 1000L);
     }
 
-    private void showTextValueDialog(String title, String hint, String value, int inputType, boolean multiline, Utilities.Callback<String> onSave) {
-        if (getContext() == null) {
-            return;
-        }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle(title);
-
-        LinearLayout container = new LinearLayout(getContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-
-        if (!TextUtils.isEmpty(hint)) {
-            TextView hintView = new TextView(getContext());
-            hintView.setText(hint);
-            hintView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            hintView.setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider));
-            container.addView(hintView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 4, 24, 12));
-        }
-
-        EditTextBoldCursor editText = new EditTextBoldCursor(getContext());
-        editText.setInputType(inputType);
-        editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        editText.setText(value);
-        editText.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider));
-        editText.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourceProvider));
-        editText.setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor, resourceProvider));
-        editText.setLineColors(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourceProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider), Theme.getColor(Theme.key_text_RedRegular, resourceProvider));
-        editText.setSingleLine(!multiline);
-        editText.setMaxLines(multiline ? 12 : 1);
-        editText.setFocusable(true);
-        editText.setImeOptions(multiline ? EditorInfo.IME_FLAG_NO_ENTER_ACTION : EditorInfo.IME_ACTION_DONE);
-        editText.setBackgroundDrawable(null);
-        container.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 0, 24, 12));
-
-        builder.setView(container);
-        builder.setWidth(AndroidUtilities.dp(multiline ? 320 : 292));
-        builder.setPositiveButton(getString(R.string.Done), (dialog, which) -> onSave.run(editText.getText().toString().trim()));
-        builder.setNegativeButton(getString(R.string.Cancel), null);
-        AlertDialog dialog = builder.create();
-        showDialog(dialog);
-        editText.setSelection(editText.getText().length());
-    }
 
     private static class SpeakerStat {
         private String name;

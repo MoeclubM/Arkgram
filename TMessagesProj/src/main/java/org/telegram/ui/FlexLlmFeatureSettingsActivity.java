@@ -4,22 +4,12 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.R;
-import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
-import org.telegram.ui.Components.EditTextBoldCursor;
-import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
@@ -64,7 +54,7 @@ public class FlexLlmFeatureSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_MODEL) {
             showModelDialog();
         } else if (item.id == ID_PROMPT) {
-            showTextValueDialog(getString(R.string.FlexLlmPrompt), getString(R.string.FlexLlmPromptHint), getPrompt(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, true, this::setPrompt);
+            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmPrompt), getString(R.string.FlexLlmPromptHint), getPrompt(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, true, R.string.FlexLlmClearValue, this::setPrompt);
         }
     }
 
@@ -188,54 +178,4 @@ public class FlexLlmFeatureSettingsActivity extends UniversalFragment {
         showDialog(builder.create());
     }
 
-    private void showTextValueDialog(String title, String hint, String value, int inputType, boolean multiline, Utilities.Callback<String> onSave) {
-        if (getContext() == null) {
-            return;
-        }
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle(title);
-
-        LinearLayout container = new LinearLayout(getContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-
-        if (!TextUtils.isEmpty(hint)) {
-            TextView hintView = new TextView(getContext());
-            hintView.setText(hint);
-            hintView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            hintView.setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider));
-            container.addView(hintView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 4, 24, 12));
-        }
-
-        EditTextBoldCursor editText = new EditTextBoldCursor(getContext());
-        editText.setInputType(inputType);
-        editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        editText.setText(value);
-        editText.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider));
-        editText.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourceProvider));
-        editText.setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor, resourceProvider));
-        editText.setLineColors(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourceProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider), Theme.getColor(Theme.key_text_RedRegular, resourceProvider));
-        editText.setSingleLine(!multiline);
-        editText.setMaxLines(multiline ? 12 : 1);
-        if (multiline) {
-            editText.setMinLines(6);
-            editText.setGravity(Gravity.TOP | (org.telegram.messenger.LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT));
-        }
-        editText.setFocusable(true);
-        editText.setImeOptions(multiline ? EditorInfo.IME_FLAG_NO_ENTER_ACTION : EditorInfo.IME_ACTION_DONE);
-        editText.setBackgroundDrawable(null);
-        container.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24, 0, 24, 12));
-
-        builder.setView(container);
-        builder.setWidth(AndroidUtilities.dp(multiline ? 320 : 292));
-        builder.setPositiveButton(getString(R.string.Done), (dialog, which) -> onSave.run(editText.getText().toString().trim()));
-        builder.setNegativeButton(getString(R.string.Cancel), null);
-        if (!TextUtils.isEmpty(value)) {
-            builder.setNeutralButton(getString(R.string.FlexLlmClearValue), (dialog, which) -> onSave.run(""));
-        }
-
-        AlertDialog dialog = builder.create();
-        showDialog(dialog);
-        editText.setSelection(editText.getText().length());
-    }
 }
