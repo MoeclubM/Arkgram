@@ -79,7 +79,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj:compileBetaJavaWithJavac \
+          ./gradlew :TMessagesProj:compileReleaseJavaWithJavac \
             -PAPP_VERSION_CODE="$ORG_GRADLE_PROJECT_APP_VERSION_CODE" \
             -PAPP_VERSION_NAME="$ORG_GRADLE_PROJECT_APP_VERSION_NAME" \
             --build-cache --configuration-cache --stacktrace

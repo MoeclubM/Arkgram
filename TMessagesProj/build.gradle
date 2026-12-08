@@ -224,10 +224,6 @@ android {
             buildConfigField "int", "VERSION_NUM", "7"
         }
 
-        beta {
-            matchingFallbacks = ['release']
-            initWith release
-        }
     }
 
     namespace 'org.telegram.messenger'

@@ -114,6 +114,8 @@ android {
 
         beta {
             initWith release
+            // The Beta app uses the same Android libraries as the release app.
+            matchingFallbacks = ['release']
             signingConfig = signingConfigs.release
             applicationIdSuffix ".beta"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro', '../TMessagesProj/proguard-rules-beta.pro'
