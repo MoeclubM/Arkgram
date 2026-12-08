@@ -173,8 +173,6 @@ android {
         checkReleaseBuilds = false
         disable 'MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi'
     }
-
-    }
 }
 
 // Kotlin is needed only by this module's instrumentation tests (AGP's built-in Kotlin).
