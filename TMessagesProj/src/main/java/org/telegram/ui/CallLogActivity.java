@@ -55,6 +55,7 @@ import org.telegram.tgnet.tl.TL_update;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.messenger.AccountInstance;
@@ -131,6 +132,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 
 	private ActionBarMenuItem otherItem;
+	private ActionBarMenuSubItem mainTabsCallsOrSettingsItem;
 
 	private final ArrayList<CallLogRow> calls = new ArrayList<>();
 	private boolean loading;
@@ -772,12 +774,12 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
 		otherItem.addSubItem(main_tabs_chats, R.drawable.msg_discussion, getString(R.string.MainTabsChats));
 		otherItem.addSubItem(main_tabs_contacts, R.drawable.msg_contacts_name, getString(R.string.MainTabsContacts));
-		otherItem.addSubItem(main_tabs_settings, R.drawable.msg_settings_old, getString(R.string.Settings));
+		mainTabsCallsOrSettingsItem = otherItem.addSubItem(main_tabs_settings, R.drawable.msg_settings_old, getString(R.string.Settings));
 		otherItem.addSubItem(main_tabs_profile, R.drawable.msg_openprofile, getString(R.string.MainTabsProfile));
 		otherItem.addSubItem(hide_calls_tab, R.drawable.msg_archive_hide, getString(R.string.HideCallTab));
-		otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown());
 		otherItem.addSubItem(delete_all, R.drawable.msg_delete, getString(R.string.DeleteAllCalls))
 			.setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
+		updateOtherItemVisibility();
 
 		listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
 		listView.setCaptureSectionsDecoratorAllowed(true);
@@ -1878,9 +1880,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 		getUserConfig().setShowCallsTab(visible);
 		listView.adapter.update(true);
-		if (otherItem != null) {
-			otherItem.setSubItemShown(hide_calls_tab, getMessagesController().callsTabShown());
-		}
+		updateOtherItemVisibility();
 		NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.callTabsVisibleToggled);
 	}
 
@@ -1912,6 +1912,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private void updateOtherItemVisibility() {
 		if (otherItem != null) {
 			final boolean showNavigation = hasMainTabs && FlexConfig.isMainTabsHidden();
+			final boolean showCallsTab = getMessagesController().callsTabShown();
+			mainTabsCallsOrSettingsItem.setTextAndIcon(getString(showCallsTab ? R.string.MainTabsCalls : R.string.Settings), showCallsTab ? R.drawable.msg_calls : R.drawable.msg_settings_old);
+			otherItem.setSubItemShown(hide_calls_tab, showCallsTab);
 			otherItem.setSubItemShown(main_tabs_chats, showNavigation);
 			otherItem.setSubItemShown(main_tabs_contacts, showNavigation);
 			otherItem.setSubItemShown(main_tabs_settings, showNavigation);

@@ -1132,7 +1132,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             otherItem.hideSubItem(MENU_ID_MAIN_TABS_PROFILE);
         }
         if (mainTabsCallsOrSettingsItem != null) {
-            final boolean showCallsTab = getUserConfig().showCallsTab;
+            final boolean showCallsTab = getMessagesController().callsTabShown();
             mainTabsCallsOrSettingsItem.setTextAndIcon(getString(showCallsTab ? R.string.MainTabsCalls : R.string.Settings), showCallsTab ? R.drawable.msg_calls : R.drawable.msg_settings_old);
         }
     }
