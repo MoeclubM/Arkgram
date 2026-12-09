@@ -1,54 +1,69 @@
-# ArkGram
+<p align="center">
+  <img src="TMessagesProj/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="88" height="88" alt="ArkGram 图标">
+</p>
 
-基于 [Telegram Android](https://github.com/DrKLO/Telegram) 的非官方客户端，保留原版聊天功能，提供额外的账号、翻译、AI 和界面设置。当前基于 Telegram **13.4.6 (7421)**。
+<h1 align="center">ArkGram</h1>
 
-默认浅色与深色主题沿用米黄色强调色。主题文件、应用内控件与系统控件使用各自的颜色配置，升级后会从新版 APK 刷新内置主题资源。
+<p align="center">基于 Telegram Android 的开源客户端，提供多账号、翻译、自定义 AI 和米黄色主题。</p>
 
-[Google Play](https://play.google.com/store/apps/details?id=moe.telecom.arkgram) · [下载最新 Release](https://github.com/MoeclubM/Arkgram/releases/latest) · [隐私政策](https://www.telecom.moe/arkgram/privacy/) · [问题反馈](https://github.com/MoeclubM/Arkgram/issues)
+<p align="center">
+  <a href="https://github.com/MoeclubM/Arkgram/releases/latest"><strong>下载 APK</strong></a> ·
+  <a href="https://play.google.com/store/apps/details?id=moe.telecom.arkgram">Google Play</a> ·
+  <a href="docs/releases">更新日志</a>
+</p>
 
-## 下载与版本
+## 下载与安装
 
-| 版本 | Android 包名 | 用途 |
+正式版支持 Android 7.0（API 24）及以上，包含 ARMv7、ARM64、x86 和 x86_64。下列版本使用各自的包名，可以同时安装。
+
+| 版本 | 安装方式 | Android 包名 |
 | --- | --- | --- |
-| 商店版 | `moe.telecom.arkgram` | 通过 Google Play 分发，上传包保存在 [CI 构建产物](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml)中；商店是否可安装以发布状态及所在地区为准 |
-| 独立版 | `moe.telecom.arkgram.web` | 通过 GitHub Release 提供可直接安装的 APK，可与商店版同时安装 |
-| 测试版 | `moe.telecom.arkgram.beta` | 持续集成生成的测试版本，可与商店版同时安装 |
+| 独立版 | 从 GitHub Release 下载并安装 `ArkGram-版本号.apk` | `moe.telecom.arkgram.web` |
+| 商店版 | 从 Google Play 安装，由 Play 管理更新 | `moe.telecom.arkgram` |
+| 测试版 | 从 [Beta 构建](https://github.com/MoeclubM/Arkgram/actions/workflows/beta.yml) 下载 APK | `moe.telecom.arkgram.beta` |
 
-GitHub Release 附件命名为 `ArkGram-版本号.apk`。Google Play 上传请使用 CI 构建产物中的 `-store.aab`。正式版本包含 ARMv7、ARM64、x86、x86_64，最低要求 Android 7.0。测试构建可在 [Actions](https://github.com/MoeclubM/Arkgram/actions/workflows/beta.yml) 中下载。
+## 主要功能
 
-## 增强功能
+- **多账号**支持最多 32 个账号，沿用 Telegram 的账号切换方式。
+- **翻译**支持消息和聊天翻译，可选 Telegram、其他翻译服务或自定义模型。
+- **自定义 AI**支持 OpenAI Chat Completions、Responses 和 Claude Messages 接口，可用于应用内的 AI 入口与聊天总结。
+- **界面和内容**提供带米黄色强调色的浅色与深色主题、可调整的底栏、Markdown 显示和广告过滤设置。
+- **媒体与设置**支持调整下载速度与媒体质量、管理下载文件、导入和导出增强设置。
 
-- 最多 32 个账号，沿用原版账号切换方式。
-- 消息和聊天翻译，可选择 Telegram、其他翻译服务或自定义大模型。
-- 自定义 AI 提供商与模型，支持 OpenAI Chat Completions、Responses 和 Claude Messages 接口，并可用于原版 AI 入口及聊天总结。
-- 广告过滤、Markdown 显示设置、下载速度与媒体质量设置。
-- 独立的增强设置页面、设置导入导出，以及文件管理入口。
-- 米色主题、小船标识和可调整的底栏。
+## 源码构建
 
-聊天文件保存至系统公共下载目录下的 `Download/ArkGram`。AI 请求使用用户配置的服务，相关内容会发送至所选提供商；使用前请阅读该服务的隐私政策。
+当前基于 Telegram Android 13.4.6（7421）。构建环境需要 JDK 17、Android SDK 36、Build Tools 36.0.0、NDK 27.2.12479018 和 CMake 3.22.1。[上游源码](https://github.com/DrKLO/Telegram/commit/4a0740dc2)
 
-## 源码与构建
-
-```bash
+```powershell
 git clone --recursive --shallow-submodules https://github.com/MoeclubM/Arkgram.git
 cd Arkgram
 ```
 
 已克隆的仓库可以使用 `git submodule update --init --recursive --depth=1` 补齐子模块。
 
-构建环境为 Java 17、Android SDK 36、Build Tools 36.0.0、NDK 27.2.12479018 和 CMake 3.22.1。Gradle 使用仓库自带的 wrapper。
+配置 Android SDK 和本机签名后，使用仓库自带的 Gradle Wrapper 构建。Windows 使用 `.\gradlew.bat`，Linux 和 macOS 使用 `./gradlew`。
 
-自行发布衍生客户端前，需要：
+| 产物 | Gradle 任务 |
+| --- | --- |
+| 调试 APK | `:TMessagesProj_App:assembleAfatDebug` |
+| 商店版 APK / AAB | `:TMessagesProj_App:assembleBundleAfatRelease` / `:TMessagesProj_App:bundleBundleAfatRelease` |
+| 独立版 APK / AAB | `:TMessagesProj_AppStandalone:assembleAfatStandalone` / `:TMessagesProj_AppStandalone:bundleAfatStandalone` |
 
-- 从 [my.telegram.org](https://my.telegram.org/apps) 申请自己的 Telegram API ID 和 API Hash，并修改 `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`。
-- 在 `gradle.properties` 设置自己的应用包名和版本；使用自己的名称与标识，明确说明是非官方客户端。
+### 自行分发
+
+- 申请自己的 Telegram API ID 和 API Hash，并修改 `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`。[Telegram 应用管理](https://my.telegram.org/apps)
+- 在 `gradle.properties` 设置应用包名和版本，使用自己的名称和标识，并注明是非官方客户端。
 - 在 Firebase 中为实际包名配置应用，将自己的 `google-services.json` 放入相应模块。
-- 将自己的签名文件放入 `TMessagesProj/config/release.keystore`，并通过本机 `local.properties` 或 CI 私密变量提供 `RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD`、`RELEASE_STORE_PASSWORD`。不要提交私密凭据。
+- 将签名文件放在 `TMessagesProj/config/release.keystore`，通过本机 `local.properties` 或 CI 私密变量提供 `RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` 和 `RELEASE_STORE_PASSWORD`。请勿提交私密凭据。
 
-商店版构建对应 `:TMessagesProj_App:assembleBundleAfatRelease` 和 `:TMessagesProj_App:bundleBundleAfatRelease`；独立版构建对应 `:TMessagesProj_AppStandalone:assembleAfatStandalone` 和 `:TMessagesProj_AppStandalone:bundleAfatStandalone`。正式分发包通过 [Release 工作流](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml) 构建并签名。推送版本标签前，将更新内容写入 `docs/releases/<标签>.md`。工作流会使用该说明发布独立版 APK，签名 AAB 保存在 CI 构建产物中。商店版跟随上游版本代码；独立版使用按时间递增的版本代码，供已有安装继续更新。
+发版说明写入 `docs/releases/<标签>.md`。CI 按版本标签构建和签名，公开发布独立版 APK，并将签名 AAB 保存在构建产物中。商店上传使用 `-store.aab`。商店版版本代码跟随上游，独立版版本代码按构建时间递增。[Release 工作流](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml)
 
-## 隐私与联系
+## 反馈与贡献
 
-支持邮箱：[moecaa@telecom.moe](mailto:moecaa@telecom.moe)。数据处理及账号删除说明见[隐私政策](https://www.telecom.moe/arkgram/privacy/)。请勿在公开问题反馈中填写验证码、密码或 API 密钥。
+反馈问题时请提供 ArkGram 版本、Android 版本和复现步骤。欢迎提交代码或文档修订，构建及测试由 GitHub Actions 验证。[问题反馈](https://github.com/MoeclubM/Arkgram/issues) · [提交改动](https://github.com/MoeclubM/Arkgram/pulls)
 
-ArkGram 与 Telegram 官方无隶属关系。源码遵循 [GNU GPL v2](LICENSE)；第三方组件保留其各自许可。Telegram [API 文档](https://core.telegram.org/api)及 [MTProto 文档](https://core.telegram.org/mtproto)可用于了解协议。
+## 隐私与许可证
+
+下载的聊天文件保存在系统公共目录 `Download/ArkGram`。AI 请求会发送到用户配置的服务。数据处理和账号删除说明见隐私政策。请勿在公开问题中附上验证码、密码或 API 密钥。[隐私政策](https://www.telecom.moe/arkgram/privacy/) · [支持邮箱](mailto:moecaa@telecom.moe)
+
+ArkGram 是非官方客户端，与 Telegram 官方无隶属关系。源码采用 GNU GPL v2，第三方组件沿用各自的许可证。[许可证](LICENSE) · [Telegram API](https://core.telegram.org/api) · [MTProto](https://core.telegram.org/mtproto)
