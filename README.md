@@ -11,10 +11,10 @@
 | 版本 | Android 包名 | 用途 |
 | --- | --- | --- |
 | 商店版 | `moe.telecom.arkgram` | 通过 Google Play 分发，上传包保存在 [CI 构建产物](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml)中；商店是否可安装以发布状态及所在地区为准 |
-| 独立版 | `moe.telecom.arkgram.web` | 通过 GitHub Release 提供 APK 和 AAB，可与商店版同时安装 |
+| 独立版 | `moe.telecom.arkgram.web` | 通过 GitHub Release 提供可直接安装的 APK，可与商店版同时安装 |
 | 测试版 | `moe.telecom.arkgram.beta` | 持续集成生成的测试版本，可与商店版同时安装 |
 
-Release 附件统一命名为 `ArkGram-版本号.apk` 和 `ArkGram-版本号.aab`。直接安装请选择 APK；Google Play 上传请使用 CI 构建产物中的 `-store.aab`。正式版本包含 ARMv7、ARM64、x86、x86_64，最低要求 Android 7.0。测试构建可在 [Actions](https://github.com/MoeclubM/Arkgram/actions/workflows/beta.yml) 中下载。
+GitHub Release 附件命名为 `ArkGram-版本号.apk`。Google Play 上传请使用 CI 构建产物中的 `-store.aab`。正式版本包含 ARMv7、ARM64、x86、x86_64，最低要求 Android 7.0。测试构建可在 [Actions](https://github.com/MoeclubM/Arkgram/actions/workflows/beta.yml) 中下载。
 
 ## 增强功能
 
@@ -45,7 +45,7 @@ cd Arkgram
 - 在 Firebase 中为实际包名配置应用，将自己的 `google-services.json` 放入相应模块。
 - 将自己的签名文件放入 `TMessagesProj/config/release.keystore`，并通过本机 `local.properties` 或 CI 私密变量提供 `RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD`、`RELEASE_STORE_PASSWORD`。不要提交私密凭据。
 
-商店版构建对应 `:TMessagesProj_App:assembleBundleAfatRelease` 和 `:TMessagesProj_App:bundleBundleAfatRelease`；独立版构建对应 `:TMessagesProj_AppStandalone:assembleAfatStandalone` 和 `:TMessagesProj_AppStandalone:bundleAfatStandalone`。正式分发包通过 [Release 工作流](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml) 构建并签名；推送版本标签会自动将独立版发布到 GitHub Release，商店版保留在 CI 构建产物中。商店版跟随上游版本代码；独立版使用按时间递增的版本代码，供已有安装继续更新。
+商店版构建对应 `:TMessagesProj_App:assembleBundleAfatRelease` 和 `:TMessagesProj_App:bundleBundleAfatRelease`；独立版构建对应 `:TMessagesProj_AppStandalone:assembleAfatStandalone` 和 `:TMessagesProj_AppStandalone:bundleAfatStandalone`。正式分发包通过 [Release 工作流](https://github.com/MoeclubM/Arkgram/actions/workflows/release.yml) 构建并签名。推送版本标签前，将更新内容写入 `docs/releases/<标签>.md`。工作流会使用该说明发布独立版 APK，签名 AAB 保存在 CI 构建产物中。商店版跟随上游版本代码；独立版使用按时间递增的版本代码，供已有安装继续更新。
 
 ## 隐私与联系
 

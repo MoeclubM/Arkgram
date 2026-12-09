@@ -131,6 +131,9 @@ jobs:
     if: ${{ always() && (inputs.source_run_id || (github.ref_type == 'tag' && needs.build-release.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the release notes
+        uses: actions/checkout@v6.0.2
+
       - name: Download release builds
         uses: actions/download-artifact@v8
         with:
@@ -140,27 +143,19 @@ jobs:
           run-id: ${{ inputs.source_run_id || github.run_id }}
           github-token: ${{ github.token }}
 
-      - name: Prepare public release assets
+      - name: Prepare the public APK
         env:
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           mkdir -p public
           version_name="${RELEASE_TAG#v}"
           cp release/ArkGram-*-web.apk "public/ArkGram-${version_name}.apk"
-          cp release/ArkGram-*-web.aab "public/ArkGram-${version_name}.aab"
 
-      - name: Publish GitHub release binaries
+      - name: Publish the GitHub Release
         uses: softprops/action-gh-release@v3.0.0
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           name: ArkGram ${{ inputs.release_tag || github.ref_name }}
           fail_on_unmatched_files: true
-          files: public/*
-          body: |
-            基于 Telegram Android 13.4.6 (7421)。ArkGram 是非官方 Telegram 客户端。
-
-            APK 可直接安装，AAB 为独立分发包。支持 Android 7.0 及以上，包含 ARMv7、ARM64、x86、x86_64。
-
-            同步 Telegram Android 13.4.6，保留内置浅色与深色主题的米黄色强调色。
-
-            [Google Play](https://play.google.com/store/apps/details?id=moe.telecom.arkgram) · [隐私政策](https://www.telecom.moe/arkgram/privacy/)
+          files: public/*.apk
+          body_path: docs/releases/${{ inputs.release_tag || github.ref_name }}.md
