@@ -9,6 +9,8 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.LinearLayout;
 
@@ -40,7 +42,12 @@ final class FlexSettingsTextInput {
         editText.setSingleLine(!multiline);
         editText.setInputType(inputType);
         editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-        editText.setGravity((multiline ? Gravity.TOP : Gravity.CENTER_VERTICAL) | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT));
+        // Keep endpoint punctuation, masked keys and numbers ordered even in RTL dialogs.
+        int variation = inputType & InputType.TYPE_MASK_VARIATION;
+        boolean ltr = (inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER
+                || variation == InputType.TYPE_TEXT_VARIATION_URI || variation == InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        if (ltr) editText.setTextDirection(View.TEXT_DIRECTION_LTR);
+        editText.setGravity((multiline ? Gravity.TOP : Gravity.CENTER_VERTICAL) | (!ltr && LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT));
         editText.setHint(hint);
         editText.setText(value);
         editText.setSelection(editText.length());
@@ -85,8 +92,15 @@ final class FlexSettingsTextInput {
         AlertDialog dialog = builder.create();
         dialog.setDismissDialogByButtons(false);
         if (!multiline) {
-            editText.setOnEditorActionListener((v, action, event) ->
-                    action == EditorInfo.IME_ACTION_DONE && dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+            editText.setOnEditorActionListener((v, action, event) -> {
+                if (event == null ? action != EditorInfo.IME_ACTION_DONE : event.getKeyCode() != KeyEvent.KEYCODE_ENTER) {
+                    return false;
+                }
+                if (event == null || event.getAction() == KeyEvent.ACTION_DOWN) {
+                    dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+                }
+                return true;
+            });
         }
         dialog.setOnShowListener(d -> {
             editText.requestFocus();

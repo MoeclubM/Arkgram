@@ -35,7 +35,6 @@ public class FlexFileSettingsActivity extends FlexSettingsFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader(getString(R.string.FlexFileManagement)));
         items.add(UItem.asButton(ID_EXPORT_SETTINGS, R.drawable.msg2_data, getString(R.string.FlexFileExportSettings)));
         items.add(UItem.asButton(ID_IMPORT_SETTINGS, R.drawable.msg2_data, getString(R.string.FlexFileImportSettings)));
         items.add(UItem.asShadow(getString(R.string.FlexFileManagementInfo)));

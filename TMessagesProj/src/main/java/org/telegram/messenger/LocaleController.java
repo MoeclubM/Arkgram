@@ -414,6 +414,8 @@ public class LocaleController {
     private HashMap<String, PluralRules> allRules = new HashMap<>();
 
     private Locale currentLocale;
+    // Language packs can share plural rules (notably Hans and Hant) but need different bundled strings.
+    private volatile Locale bundledLocale;
     private Locale systemDefaultLocale;
     private PluralRules currentPluralRules;
     private LocaleInfo currentLocaleInfo;
@@ -540,6 +542,26 @@ public class LocaleController {
 
         public String getLangCode() {
             return shortName.replace("_", "-");
+        }
+
+        private Locale getBundledLocale(Locale formattingLocale) {
+            // Pack IDs can be custom. Resolve only on language changes, never in the string lookup hot path.
+            for (String code : new String[] { shortName, baseLangCode, pluralLangCode }) {
+                if (TextUtils.isEmpty(code)) continue;
+                String tag = code.replace('_', '-').toLowerCase(Locale.ROOT);
+                Locale locale = Locale.forLanguageTag(tag);
+                if ("zh".equals(locale.getLanguage()) || tag.startsWith("zhcn") || tag.startsWith("zhtw")) {
+                    boolean traditional = "Hant".equals(locale.getScript()) || tag.startsWith("zhtw")
+                            || (!"Hans".equals(locale.getScript()) && ("TW".equals(locale.getCountry())
+                            || "HK".equals(locale.getCountry()) || "MO".equals(locale.getCountry())));
+                    return traditional ? Locale.TRADITIONAL_CHINESE : Locale.SIMPLIFIED_CHINESE;
+                }
+                if ("pt".equals(locale.getLanguage())) return Locale.forLanguageTag("pt-BR");
+                // Custom packs often inherit English while using a different language for plurals.
+                if ("en".equals(locale.getLanguage()) && !code.equals(shortName)) continue;
+                if (LocalizationUtils.getLocalizationAsset(locale) != null) return locale;
+            }
+            return formattingLocale;
         }
 
         public String getBaseLangCode() {
@@ -1391,7 +1413,7 @@ public class LocaleController {
             }
             currentLocale = newLocale;
             currentLocaleInfo = localeInfo;
-            // checkLocalizationInternal();
+            bundledLocale = localeInfo.getBundledLocale(newLocale);
             FileLog.d("applyLanguage: currentLocaleInfo is set");
 
             if (!TextUtils.isEmpty(currentLocaleInfo.pluralLangCode)) {
@@ -2089,6 +2111,7 @@ public class LocaleController {
                     recreateFormatters();
                 }
                 currentLocale = newLocale;
+                bundledLocale = currentLocaleInfo == null ? newLocale : currentLocaleInfo.getBundledLocale(newLocale);
                 if (currentLocaleInfo != null && !TextUtils.isEmpty(currentLocaleInfo.pluralLangCode)) {
                     currentPluralRules = allRules.get(currentLocaleInfo.pluralLangCode);
                 }
@@ -3193,7 +3216,7 @@ public class LocaleController {
 
                         currentLocale = newLocale;
                         currentLocaleInfo = localeInfo;
-                        // checkLocalizationInternal();
+                        bundledLocale = localeInfo.getBundledLocale(newLocale);
 
                         if (!TextUtils.isEmpty(currentLocaleInfo.pluralLangCode)) {
                             currentPluralRules = allRules.get(currentLocaleInfo.pluralLangCode);
@@ -4816,13 +4839,13 @@ public class LocaleController {
     private int localizationExternalSize;
 
     private void checkLocalizationInternal() {
-        Locale currentLocale = this.currentLocale;
+        Locale currentLocale = bundledLocale;
         boolean localeChanged = !Objects.equals(localizationInternalLastLocale, currentLocale);
 
         if (localeChanged || localizationInternal == null || localizationInternalPending) {
             localizationInternalPending = true;
             synchronized (this) {
-                currentLocale = this.currentLocale;
+                currentLocale = bundledLocale;
                 localeChanged = !Objects.equals(localizationInternalLastLocale, currentLocale);
                 if (localeChanged || localizationInternal == null) {
                     if (localizationInternalDefault == null) {

@@ -39,7 +39,6 @@ public class FlexLlmFeatureSettingsActivity extends FlexSettingsFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader(getTitle()));
         items.add(UItem.asButton(ID_PROVIDERS, R.drawable.msg2_data, getString(R.string.FlexLlmProviders)));
         items.add(UItem.asButton(ID_MODEL, R.drawable.msg2_data, getString(R.string.FlexLlmModel), formatPlainValue(getModel())));
         items.add(UItem.asButton(ID_PROMPT, R.drawable.menu_feature_code, getString(R.string.FlexLlmPrompt), formatPromptValue(getPrompt())));

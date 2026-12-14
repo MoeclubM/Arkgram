@@ -29,6 +29,34 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Check bundled ArkGram translations
+        shell: python
+        run: |
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          # Only ArkGram additions are mandatory. Telegram can supply its own strings remotely.
+          def read_strings(path):
+              result = {}
+              for node in ET.parse(path).findall('string'):
+                  key = node.attrib['name']
+                  if not (key.startswith(('Flex', 'ReviewDemo', 'BrowserSettingsOpenMode'))
+                          or key in ('ReviewLoginInfo', 'ArkGramAccountDeletion', 'LiteOptionsLiquidGlass')):
+                      continue
+                  text = ''.join(node.itertext()).strip()
+                  assert text and key not in result, f'{path}: empty or duplicate {key}'
+                  result[key] = sorted(re.findall(r'%(?:\d+\$)?[a-zA-Z]', text))
+              return result
+
+          res = Path('TMessagesProj/src/main/res')
+          base = read_strings(res / 'values/strings.xml')
+          for path in sorted(res.glob('values-*/strings.xml')):
+              translated = read_strings(path)
+              differences = [k for k in base.keys() | translated.keys() if base.get(k) != translated.get(k)]
+              assert not differences, f'{path}: check translations or placeholders for {differences}'
+              print(f'{path.parent.name}: {len(base)} strings verified')
+
       - name: Set up Java
         uses: actions/setup-java@v5.2.0
         with:

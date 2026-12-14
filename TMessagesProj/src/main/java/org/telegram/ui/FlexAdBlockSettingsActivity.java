@@ -53,7 +53,6 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         ArrayList<String> keywords = FlexConfig.getAdBlockKeywords();
 
-        items.add(UItem.asHeader(getString(R.string.FlexAdBlockSettings)));
         items.add(UItem.asCheck(ID_ENABLE, getString(R.string.FlexAdBlockEnabled)).setChecked(FlexConfig.isAdBlockEnabled()));
         items.add(UItem.asCheck(ID_SPONSORED, getString(R.string.FlexBlockSponsoredAds)).setChecked(FlexConfig.isSponsoredAdBlockEnabled()));
 
@@ -62,10 +61,8 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         if (keywords.isEmpty()) {
             items.add(UItem.asShadow(getString(R.string.FlexLlmNotSet)));
         } else {
-            for (int i = 0; i < keywords.size(); ++i) {
-                UItem keywordItem = UItem.asButton(ID_KEYWORD, R.drawable.msg_delete, keywords.get(i), getString(R.string.Delete));
-                keywordItem.object = keywords.get(i);
-                items.add(keywordItem);
+            for (String keyword : keywords) {
+                items.add(UItem.asButton(ID_KEYWORD, R.drawable.msg_delete, keyword, getString(R.string.Delete)));
             }
             items.add(UItem.asShadow(getString(R.string.FlexAdBlockKeywordsHint)));
         }
@@ -75,9 +72,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
             String rules = kind == ID_AD_RULE ? FlexConfig.getAdBlockedMessageIdsText() : kind == ID_MESSAGE_RULE ? FlexConfig.getAdBlockedMessageRulesText() : FlexConfig.getAdBlockedUsersText();
             for (String rule : rules.split("\n")) {
                 if (rule.isEmpty()) continue;
-                UItem row = UItem.asButton(kind, R.drawable.msg_delete, rule, getString(R.string.Delete));
-                row.object = rule;
-                items.add(row);
+                items.add(UItem.asButton(kind, R.drawable.msg_delete, rule, getString(R.string.Delete)));
             }
         }
         items.add(UItem.asButton(ID_CLEAR_RULES, R.drawable.msg_delete, getString(R.string.FlexAdBlockClearRules), String.valueOf(FlexConfig.getAdBlockRuleCount())).red());
@@ -98,11 +93,11 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
             notifyChanged();
             listView.adapter.update(true);
         } else if (item.id >= ID_AD_RULE && item.id <= ID_USER_RULE) {
-            showRemoveRuleDialog(item.id, (String) item.object);
+            showRemoveRuleDialog(item.id, item.text.toString());
         } else if (item.id == ID_ADD_KEYWORD) {
             showAddKeywordDialog();
         } else if (item.id == ID_KEYWORD) {
-            showRemoveRuleDialog(ID_KEYWORD, (String) item.object);
+            showRemoveRuleDialog(ID_KEYWORD, item.text.toString());
         } else if (item.id == ID_CLEAR_RULES) {
             showClearRulesDialog();
         } else if (item.id == ID_CLEAR_TELEGRAM_BLOCKLIST) {
@@ -113,7 +108,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
     @Override
     protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_KEYWORD) {
-            FlexConfig.removeAdBlockKeyword((String) item.object);
+            FlexConfig.removeAdBlockKeyword(item.text.toString());
             notifyChanged();
             listView.adapter.update(true);
             return true;
