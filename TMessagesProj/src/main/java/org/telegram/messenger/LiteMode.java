@@ -217,6 +217,12 @@ public class LiteMode {
         if (!isBlurSupported()) {
             flag &= ~FLAG_CHAT_BLUR;
         }
+        // Capture, shader and tint must agree even when power saving suspends the selected effects.
+        if (flag == FLAG_LIQUID_GLASS) {
+            final int glass = FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS;
+            return Build.VERSION.SDK_INT >= 33 && (getValue() & glass) == glass
+                    && !FlexConfig.isUiBlurDisabled() && !FlexConfig.isUiTransparencyDisabled();
+        }
         return (getValue() & preprocessFlag(flag)) > 0;
     }
 
@@ -229,6 +235,12 @@ public class LiteMode {
     }
 
     public static void toggleFlag(int flag, boolean enabled) {
+        // Liquid glass needs a live blur source. Turning it off still allows frosted glass.
+        if (enabled && flag == FLAG_LIQUID_GLASS) {
+            flag |= FLAG_CHAT_BLUR;
+        } else if (!enabled && flag == FLAG_CHAT_BLUR) {
+            flag |= FLAG_LIQUID_GLASS;
+        }
         setAllFlags(enabled ? getValue(true) | flag : getValue(true) & ~flag);
     }
 

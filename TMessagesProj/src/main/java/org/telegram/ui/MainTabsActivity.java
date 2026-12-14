@@ -43,11 +43,8 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
-
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FlexConfig;
-
-import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -79,7 +76,6 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
 import org.telegram.ui.Components.blur3.RenderNodeWithHash;
 import org.telegram.ui.Components.blur3.capture.IBlur3Hash;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
-import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.GlassSettings;
@@ -393,11 +389,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
 
-        tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
-        tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
-        tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
-        tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
-        tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
 
         for (final int index : TABS_ORDER) {
             final GlassTabView view = tabs[index];
@@ -445,18 +436,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
-        BlurredBackgroundDrawable navigationLens = iBlur3FactoryGlass.create(tabsView,
-                new BlurredBackgroundProviderBuilder(resourceProvider)
-                        .setBackgroundColor((r, dark) -> Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, r), 0.10f))
-                        .setStrokeColorTop(0x88FFFFFF, 0x38FFFFFF)
-                        .setStrokeColorBottom(0x18000000, 0x18FFFFFF)
-                        .setShadowColor(0x18000000, 0x08000000)
-                        .setShadowLayer(dp(3), 0, dp(1))
-                        .setStrokeWidth(dp(0.5f), dp(0.5f))
-                        .build());
-        navigationLens.setThickness(dp(16));
-        tabsView.setNavigationLens(navigationLens);
-
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
 
@@ -813,7 +792,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     protected void onViewPagerScrollEnd() {
         if (tabsView != null) {
             selectTab(viewPager.getCurrentPosition(), true);
-            setGestureSelectedOverride(0, false);
+            tabsView.setGestureSelectedPosition(0, false);
         }
         blur3_invalidateBlur();
 
@@ -841,7 +820,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         if (tabsView != null) {
             final float position = viewPager.getPositionAnimated();
-            setGestureSelectedOverride(position, isDragByGesture);
+            tabsView.setGestureSelectedPosition(position, isDragByGesture);
             if (isDragByGesture) {
                 selectTab(Math.round(position), true);
             }
@@ -949,15 +928,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             GlassTabView tab = tabs[a];
             tab.setSelected(indexToPosition(a) == position, animated);
         }
-    }
-
-    public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
-        for (int index = 0; index < tabs.length; index++) {
-            final int position = indexToPosition(index);
-            final float visibility = Math.max(0, 1f - Math.abs(position - animatedPosition));
-            tabs[index].setGestureSelectedOverride(visibility, allow);
-        }
-        tabsView.setGestureSelectedPosition(animatedPosition, allow);
     }
 
     public void openTab(int index) {

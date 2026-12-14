@@ -8,11 +8,10 @@ import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexMarkdownSettingsActivity extends UniversalFragment {
+public class FlexMarkdownSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_DISABLE_MARKDOWN = 1;
     private static final int ID_PARSE_LINKS = 3;

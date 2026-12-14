@@ -2,9 +2,11 @@ package org.telegram.ui;
 
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.os.Build;
 import android.view.View;
 
 import org.telegram.messenger.FlexConfig;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
@@ -12,11 +14,11 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.utils.glass.GlassEngine;
 
 import java.util.ArrayList;
 
-public class FlexSettingsActivity extends UniversalFragment {
+public class FlexSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_ENHANCED_DOWNLOAD = 2;
     private static final int ID_DISABLE_WEBRTC = 3;
@@ -38,6 +40,7 @@ public class FlexSettingsActivity extends UniversalFragment {
     private static final int ID_FORWARD_HIDE_CAPTION = 19;
     private static final int ID_AD_BLOCK = 20;
     private static final int ID_PLUS_ONE_SEND_MODE = 21;
+    private static final int ID_LIQUID_GLASS = 22;
     private static final int ID_CHAT = 100;
     private static final int ID_DATA = 101;
     private static final int ID_LANGUAGE = 102;
@@ -133,13 +136,22 @@ public class FlexSettingsActivity extends UniversalFragment {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainTabsVisibilityToggled);
                 refreshItems();
                 break;
+            case ID_LIQUID_GLASS:
             case ID_DISABLE_UI_TRANSPARENCY:
-                FlexConfig.setUiTransparencyDisabled(!FlexConfig.isUiTransparencyDisabled());
-                Theme.refreshThemeColors();
-                refreshItems();
-                break;
             case ID_DISABLE_UI_BLUR:
-                FlexConfig.setUiBlurDisabled(!FlexConfig.isUiBlurDisabled());
+                if (item.id == ID_LIQUID_GLASS) {
+                    boolean enable = !item.checked;
+                    if (enable) {
+                        FlexConfig.setUiTransparencyDisabled(false);
+                        FlexConfig.setUiBlurDisabled(false);
+                    }
+                    LiteMode.toggleFlag(LiteMode.FLAG_LIQUID_GLASS, enable);
+                } else if (item.id == ID_DISABLE_UI_TRANSPARENCY) {
+                    FlexConfig.setUiTransparencyDisabled(!FlexConfig.isUiTransparencyDisabled());
+                } else {
+                    FlexConfig.setUiBlurDisabled(!FlexConfig.isUiBlurDisabled());
+                }
+                GlassEngine.getCurrentGlassSettings();
                 Theme.refreshThemeColors();
                 refreshItems();
                 break;
@@ -204,6 +216,12 @@ public class FlexSettingsActivity extends UniversalFragment {
     private void addAppearanceItems(ArrayList<UItem> items) {
         items.add(UItem.asCheck(ID_HIDE_MAIN_TABS, getString(R.string.FlexHideMainTabs)).setChecked(FlexConfig.isMainTabsHidden()));
         items.add(UItem.asCheck(ID_SHOW_DC_INFO, getString(R.string.FlexShowDcInfo)).setChecked(FlexConfig.isDcInfoEnabled()));
+        if (Build.VERSION.SDK_INT >= 33 && SharedConfig.canBlurChat()) {
+            // Show the saved choice even while battery saving temporarily suspends effects.
+            boolean liquid = LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS) && LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR)
+                    && !FlexConfig.isUiBlurDisabled() && !FlexConfig.isUiTransparencyDisabled();
+            items.add(UItem.asCheck(ID_LIQUID_GLASS, getString(R.string.LiteOptionsLiquidGlass)).setChecked(liquid));
+        }
         items.add(UItem.asCheck(ID_DISABLE_UI_TRANSPARENCY, getString(R.string.FlexDisableUiTransparency)).setChecked(FlexConfig.isUiTransparencyDisabled()));
         items.add(UItem.asCheck(ID_DISABLE_UI_BLUR, getString(R.string.FlexDisableUiBlur)).setChecked(FlexConfig.isUiBlurDisabled()));
     }
@@ -229,7 +247,7 @@ public class FlexSettingsActivity extends UniversalFragment {
             getString(R.string.FlexDownloadSpeedBoostAverage),
             getString(R.string.FlexDownloadSpeedBoostExtreme)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexEnhancedDownload));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setDownloadSpeedBoost(which);
@@ -267,7 +285,7 @@ public class FlexSettingsActivity extends UniversalFragment {
         for (int i = 0; i < values.length; ++i) {
             items[i] = getDefaultVideoQualityTitle(values[i]);
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexDefaultVideoQuality));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setDefaultVideoQuality(values[which]);
@@ -298,7 +316,7 @@ public class FlexSettingsActivity extends UniversalFragment {
             getString(R.string.FlexPlusOneMessageOnly),
             getString(R.string.FlexPlusOneWithForward)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexPlusOneSendMode));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setPlusOneMessageOnly(which == 0);

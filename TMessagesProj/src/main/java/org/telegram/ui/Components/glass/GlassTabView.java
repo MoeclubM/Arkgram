@@ -8,7 +8,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
@@ -74,45 +73,18 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private int colorDefault;
     private boolean usePremiumCounter;
     private boolean navigationDock;
-    private final RectF navigationLensBounds = new RectF();
-    private final Path navigationLensPath = new Path();
-    private final Paint navigationIconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint navigationTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private float navigationLensLift;
+    private float navigationSelection;
 
-    public void setNavigationLensBounds(RectF bounds, float lift) {
-        tmpRectF.set(bounds);
-        tmpRectF.offset(-getX(), -getY());
-        if (!navigationLensBounds.equals(tmpRectF) || navigationLensLift != lift) {
-            navigationLensBounds.set(tmpRectF);
-            navigationLensPath.rewind();
-            navigationLensPath.addRoundRect(tmpRectF, tmpRectF.height() / 2f, tmpRectF.height() / 2f, Path.Direction.CW);
-            navigationLensLift = lift;
-            invalidate();
+    public void setNavigationSelection(float weight, float lift) {
+        if (navigationSelection != weight) {
+            navigationSelection = weight;
+            applyColors();
         }
-    }
-
-    @Override
-    protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (!navigationDock) {
-            return super.drawChild(canvas, child, drawingTime);
-        }
-        canvas.save();
-        navigationLensPath.setFillType(Path.FillType.INVERSE_WINDING);
-        canvas.clipPath(navigationLensPath);
-        super.drawChild(canvas, child, drawingTime);
-        canvas.restore();
-        canvas.save();
-        navigationLensPath.setFillType(Path.FillType.WINDING);
-        canvas.clipPath(navigationLensPath);
-        final float scale = 1 + 0.16f * navigationLensLift;
-        canvas.scale(scale, scale, (hasVisualWidth ? visualWidth : getWidth()) / 2f, getHeight() / 2f);
-        canvas.saveLayer(0, 0, getWidth(), getHeight(), child == backupImageView ? null
-                : child == textView ? navigationTextPaint : navigationIconPaint);
-        final boolean result = super.drawChild(canvas, child, drawingTime);
-        canvas.restore();
-        canvas.restore();
-        return result;
+        // Scale only the icon. Labels and unread counters stay on their baselines.
+        final float scale = 1f + 0.08f * weight * lift;
+        final View icon = backupImageView != null ? backupImageView : imageView;
+        icon.setScaleX(scale);
+        icon.setScaleY(scale);
     }
 
     private TabAnimation tabAnimation;
@@ -299,7 +271,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public void setSelected(boolean selected, boolean animated) {
         super.setSelected(selected);
-        isSelectedAnimator.setValue(selected, animated);
+        isSelectedAnimator.setValue(selected, animated && !navigationDock);
         checkPlayAnimation(animated);
 
         textView.setTypeface(selected && !navigationDock ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
@@ -311,7 +283,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     @Override
     public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
-        if (id == ANIMATOR_ID_IS_SELECTED) {
+        if (id == ANIMATOR_ID_IS_SELECTED && !navigationDock) {
             applyColors();
         }
         invalidate();
@@ -320,11 +292,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private boolean needUpdateBackupViewColor;
 
     private void applyColors() {
-        final float selection = navigationDock ? 0 : isSelectedAnimator.getFloatValue();
+        final float selection = navigationDock ? navigationSelection : isSelectedAnimator.getFloatValue();
         final int color = ColorUtils.blendARGB(colorDefault, colorSelected, selection);
         final int colorText = ColorUtils.blendARGB(colorDefault, colorSelectedText, selection);
-        navigationIconPaint.setColorFilter(new PorterDuffColorFilter(colorSelected, PorterDuff.Mode.SRC_IN));
-        navigationTextPaint.setColorFilter(new PorterDuffColorFilter(colorSelectedText, PorterDuff.Mode.SRC_IN));
 
         final PorterDuffColorFilter filter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
         if (backupImageView != null && needUpdateBackupViewColor) {

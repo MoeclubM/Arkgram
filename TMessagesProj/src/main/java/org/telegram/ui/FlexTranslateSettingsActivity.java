@@ -13,11 +13,10 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.TranslateAlert2;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexTranslateSettingsActivity extends UniversalFragment {
+public class FlexTranslateSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_SHOW_BUTTON = 1;
     private static final int ID_SHOW_CHAT_BUTTON = 2;
@@ -71,12 +70,12 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_TARGET_LANGUAGE) {
             showLanguageDialog();
         } else if (item.id == ID_DEEPL_API_URL) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiUrl), getString(R.string.FlexTranslationDeepLApiUrlHint), FlexConfig.getDeepLApiUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexTranslationClearValue, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiUrl), getString(R.string.FlexTranslationDeepLApiUrlHint), null, FlexConfig.getDeepLApiUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, R.string.Done, R.string.FlexTranslationClearValue, value -> {
                 FlexConfig.setDeepLApiUrl(value);
                 listView.adapter.update(true);
             });
         } else if (item.id == ID_DEEPL_API_KEY) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiKey), null, FlexConfig.getDeepLApiKey(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexTranslationClearValue, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexTranslationDeepLApiKey), null, null, FlexConfig.getDeepLApiKey(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, R.string.Done, R.string.FlexTranslationClearValue, value -> {
                 FlexConfig.setDeepLApiKey(value);
                 listView.adapter.update(true);
             });
@@ -98,7 +97,7 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
             getString(R.string.FlexTranslationProviderDeepL),
             getString(R.string.FlexTranslationProviderLlm)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexTranslationProvider));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setTranslationProvider(which);
@@ -115,7 +114,7 @@ public class FlexTranslateSettingsActivity extends UniversalFragment {
             items[i] = languages.get(i).displayName;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexTranslationTargetLanguage));
         builder.setItems(items, (dialog, which) -> {
             TranslateAlert2.setToLanguage(languages.get(which).code);

@@ -22,7 +22,6 @@ import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.TranslateAlert2;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -30,7 +29,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
 
-public class FlexAiSummaryActivity extends UniversalFragment {
+public class FlexAiSummaryActivity extends FlexSettingsFragment {
 
     private static final int ID_SCOPE_MODE = 1;
     private static final int ID_MESSAGE_COUNT = 2;
@@ -129,7 +128,7 @@ public class FlexAiSummaryActivity extends UniversalFragment {
             getString(R.string.FlexAiSummaryRecentMessages),
             getString(R.string.FlexAiSummaryTimeRange)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexAiSummaryScopeMode));
         builder.setItems(items, (dialog, which) -> {
             scopeMode = which;
@@ -139,7 +138,7 @@ public class FlexAiSummaryActivity extends UniversalFragment {
     }
 
     private void showMessageCountDialog() {
-        FlexSettingsTextInput.show(this, getString(R.string.FlexAiSummaryMessageCount), getString(R.string.FlexAiSummaryMessageCountHint), String.valueOf(recentMessageCount), InputType.TYPE_CLASS_NUMBER, false, 0, value -> {
+        FlexSettingsTextInput.show(this, getString(R.string.FlexAiSummaryMessageCount), getString(R.string.FlexAiSummaryMessageCountHint), null, String.valueOf(recentMessageCount), InputType.TYPE_CLASS_NUMBER, R.string.Done, 0, value -> {
             int parsedCount;
             try {
                 parsedCount = Integer.parseInt(value);
@@ -163,7 +162,7 @@ public class FlexAiSummaryActivity extends UniversalFragment {
             getString(R.string.FlexAiSummaryLast7Days),
             getString(R.string.FlexAiSummaryCustomRange)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexAiSummaryTimeRange));
         builder.setItems(items, (dialog, which) -> {
             timePreset = which;

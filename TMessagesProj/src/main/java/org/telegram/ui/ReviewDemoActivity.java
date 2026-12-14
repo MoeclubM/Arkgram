@@ -68,7 +68,6 @@ public class ReviewDemoActivity extends BaseFragment {
         background.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN));
         background.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
         navigation.setBackground(background);
-        navigation.setNavigationLens(factory.create(navigation, BlurredBackgroundProviderImpl.mainTabs(getResourceProvider())));
         GlassTabView.TabAnimation[] icons = {GlassTabView.TabAnimation.CHATS, GlassTabView.TabAnimation.CONTACTS,
                 GlassTabView.TabAnimation.SETTINGS, GlassTabView.TabAnimation.CONTACTS};
         int[] titles = {R.string.MainTabsChats, R.string.MainTabsContacts, R.string.Settings, R.string.MainTabsProfile};

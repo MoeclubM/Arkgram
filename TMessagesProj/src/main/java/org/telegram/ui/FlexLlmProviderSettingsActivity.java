@@ -13,11 +13,10 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexLlmProviderSettingsActivity extends UniversalFragment {
+public class FlexLlmProviderSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_API_URL = 1;
     private static final int ID_API_KEY = 2;
@@ -57,19 +56,19 @@ public class FlexLlmProviderSettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_API_URL) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmApiUrl), getString(R.string.FlexLlmApiUrlHint), FlexConfig.getProviderApiUrl(provider), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexLlmClearValue, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmApiUrl), getString(R.string.FlexLlmApiUrlHint), null, FlexConfig.getProviderApiUrl(provider), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, R.string.Done, R.string.FlexLlmClearValue, value -> {
                 FlexConfig.setProviderApiUrl(provider, value);
                 listView.adapter.update(true);
             });
         } else if (item.id == ID_API_TYPE) {
             showApiTypeDialog();
         } else if (item.id == ID_API_KEY) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmApiKey), null, FlexConfig.getProviderApiKey(provider), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexLlmClearValue, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmApiKey), null, null, FlexConfig.getProviderApiKey(provider), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, R.string.Done, R.string.FlexLlmClearValue, value -> {
                 FlexConfig.setProviderApiKey(provider, value);
                 listView.adapter.update(true);
             });
         } else if (item.id == ID_ADD_MODEL) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmAddModel), getString(R.string.FlexLlmModelHint), "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, false, R.string.FlexLlmClearValue, value -> {
+            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmAddModel), getString(R.string.FlexLlmModelHint), null, "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, R.string.Add, 0, value -> {
                 addModel(value);
                 listView.adapter.update(true);
             });
@@ -123,7 +122,7 @@ public class FlexLlmProviderSettingsActivity extends UniversalFragment {
             for (int i = 0; i < models.size(); ++i) {
                 items[i] = models.get(i);
             }
-            AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+            AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
             builder.setTitle(getString(R.string.FlexLlmFetchModels));
             builder.setItems(items, (dialog, which) -> {
                 addModel(models.get(which));
@@ -143,7 +142,7 @@ public class FlexLlmProviderSettingsActivity extends UniversalFragment {
         for (int i = 0; i < values.length; ++i) {
             items[i] = FlexLlmFeatureSettingsActivity.getApiTypeTitle(values[i]);
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexLlmApiType));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setProviderApiType(provider, values[which]);
@@ -153,7 +152,7 @@ public class FlexLlmProviderSettingsActivity extends UniversalFragment {
     }
 
     private void showRemoveModelDialog(String model) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexLlmModel));
         builder.setMessage(model);
         builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {

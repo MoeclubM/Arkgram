@@ -17,12 +17,11 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
-public class FlexFileSettingsActivity extends UniversalFragment {
+public class FlexFileSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_EXPORT_SETTINGS = 1;
     private static final int ID_IMPORT_SETTINGS = 2;
@@ -80,7 +79,7 @@ public class FlexFileSettingsActivity extends UniversalFragment {
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexFileImportConfirmTitle));
         builder.setMessage(getString(R.string.FlexFileImportConfirmText));
         builder.setPositiveButton(getString(R.string.Import), (dialog, which) -> importSettings(uri));

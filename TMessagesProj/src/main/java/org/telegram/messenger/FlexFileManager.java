@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.utils.glass.GlassEngine;
 import org.telegram.ui.Components.TranslateAlert2;
 
 import java.io.InputStream;
@@ -237,6 +238,7 @@ public class FlexFileManager {
         }
 
         AndroidUtilities.runOnUIThread(() -> {
+            GlassEngine.getCurrentGlassSettings();
             Theme.refreshThemeColors();
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainTabsVisibilityToggled);
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.flexAdBlockSettingsChanged);

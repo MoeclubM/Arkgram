@@ -819,9 +819,6 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         if (boundProps.boundsWithPadding.isEmpty()) {
             return;
         }
-        if (colorProvider != null) {
-            updateColors();
-        }
 
         Impl impl = resolveImpl();
         GlassSource drawn = source;

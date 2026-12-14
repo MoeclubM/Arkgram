@@ -12,11 +12,10 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexLlmFeatureSettingsActivity extends UniversalFragment {
+public class FlexLlmFeatureSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_MODEL = 1;
     private static final int ID_PROMPT = 2;
@@ -54,7 +53,7 @@ public class FlexLlmFeatureSettingsActivity extends UniversalFragment {
         } else if (item.id == ID_MODEL) {
             showModelDialog();
         } else if (item.id == ID_PROMPT) {
-            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmPrompt), getString(R.string.FlexLlmPromptHint), getPrompt(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, true, R.string.FlexLlmClearValue, this::setPrompt);
+            FlexSettingsTextInput.show(this, getString(R.string.FlexLlmPrompt), getString(R.string.FlexLlmPromptHint), null, getPrompt(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, R.string.Done, R.string.FlexLlmClearValue, this::setPrompt);
         }
     }
 
@@ -169,7 +168,7 @@ public class FlexLlmFeatureSettingsActivity extends UniversalFragment {
             BulletinFactory.of(this).createErrorBulletin(getString(R.string.FlexLlmNoModelsConfigured)).show();
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexLlmModel));
         builder.setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
             setModelRef(refs.get(which));

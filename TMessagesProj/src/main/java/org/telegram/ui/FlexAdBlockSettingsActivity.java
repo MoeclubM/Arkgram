@@ -4,26 +4,21 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.View;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AlertsCreator;
-import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexAdBlockSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
+public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private static final int ID_ENABLE = 1;
     private static final int ID_ADD_KEYWORD = 2;
@@ -140,46 +135,19 @@ public class FlexAdBlockSettingsActivity extends UniversalFragment implements No
     }
 
     private void showAddKeywordDialog() {
-        if (getContext() == null) {
-            return;
-        }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle(getString(R.string.FlexAdBlockAddKeyword));
-
-        EditTextBoldCursor editText = new EditTextBoldCursor(getContext());
-        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        editText.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider));
-        editText.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourceProvider));
-        editText.setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor, resourceProvider));
-        editText.setLineColors(Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourceProvider), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider), Theme.getColor(Theme.key_text_RedRegular, resourceProvider));
-        editText.setSingleLine(true);
-        editText.setHint(getString(R.string.FlexAdBlockKeywordHint));
-        editText.setBackgroundDrawable(null);
-
-        builder.setView(editText);
-        builder.setWidth(AndroidUtilities.dp(320));
-        builder.setPositiveButton(getString(R.string.Add), (dialog, which) -> {
-            String keyword = editText.getText().toString().trim();
-            if (!TextUtils.isEmpty(keyword)) {
-                FlexConfig.addAdBlockKeyword(keyword);
-                notifyChanged();
-                listView.adapter.update(true);
-            }
+        FlexSettingsTextInput.show(this, getString(R.string.FlexAdBlockAddKeyword), null,
+                getString(R.string.FlexAdBlockKeywordHint), "", InputType.TYPE_CLASS_TEXT, R.string.Add, 0, keyword -> {
+            FlexConfig.addAdBlockKeyword(keyword);
+            notifyChanged();
+            listView.adapter.update(true);
         });
-        builder.setNegativeButton(getString(R.string.Cancel), null);
-
-        AlertDialog dialog = builder.create();
-        showDialog(dialog);
-        editText.requestFocus();
-        AndroidUtilities.showKeyboard(editText);
     }
 
     private void showRemoveRuleDialog(int kind, String keyword) {
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.Delete));
         builder.setMessage(keyword);
         builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
@@ -205,7 +173,7 @@ public class FlexAdBlockSettingsActivity extends UniversalFragment implements No
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexAdBlockClearRules));
         builder.setMessage(getString(R.string.FlexAdBlockClearRulesConfirm));
         builder.setPositiveButton(getString(R.string.Clear), (dialog, which) -> {
@@ -222,11 +190,11 @@ public class FlexAdBlockSettingsActivity extends UniversalFragment implements No
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle(getString(R.string.FlexClearTelegramBlocklist));
         builder.setMessage(getString(R.string.FlexClearTelegramBlocklistConfirm));
         builder.setPositiveButton(getString(R.string.Clear), (dialog, which) -> {
-            AlertDialog progressDialog = new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER);
+            AlertDialog progressDialog = new AlertDialog(getContext(), AlertDialog.ALERT_TYPE_SPINNER, resourceProvider);
             progressDialog.setCanCancel(false);
             progressDialog.showDelayed(200);
             getMessagesController().clearBlockedPeers((count, error) -> {

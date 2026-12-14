@@ -10,11 +10,10 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-public class FlexLlmSettingsActivity extends UniversalFragment {
+public class FlexLlmSettingsActivity extends FlexSettingsFragment {
 
     private static final int ID_TRANSLATION = 1;
     private static final int ID_AI_SUMMARY = 2;

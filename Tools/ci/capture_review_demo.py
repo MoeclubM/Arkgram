@@ -88,4 +88,21 @@ if __name__ == '__main__':
     subprocess.run(['adb', 'shell', 'input', 'keyevent', '4'], check=True)
     chats = screen('05-demo-tabs', strings['Settings'])
     tap(chats, strings['Settings'])
-    screen('06-demo-settings', strings['FlexLlmSettings'])
+    settings = screen('06-demo-settings', strings['FlexLlmSettings'])
+
+    # Exercise the real shared settings editor, including IME submission and cancellation.
+    tap(settings, strings['FlexAdBlockSettings'])
+    rules = screen('07-block-rules', strings['FlexAdBlockAddKeyword'])
+    tap(rules, strings['FlexAdBlockAddKeyword'])
+    editor = screen('08-keyword-editor', strings['FlexAdBlockKeywordHint'])
+    assert any(n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true'
+               for n in editor.iter('node')), 'Keyword field must receive focus'
+    subprocess.run(['adb', 'shell', 'input', 'text', 'arkgramword'], check=True)
+    subprocess.run(['adb', 'shell', 'input', 'keyevent', '66'], check=True)
+    saved = screen('09-keyword-added', strings['FlexAdBlockKeywordsHint'])
+    assert any('arkgramword' in (n.get('text', '') + n.get('content-desc', ''))
+               for n in saved.iter('node')), 'IME confirmation must persist the keyword'
+    tap(saved, strings['FlexAdBlockAddKeyword'])
+    editor = screen(None, strings['FlexAdBlockKeywordHint'])
+    tap(editor, strings['Cancel'])
+    screen(None, strings['FlexAdBlockKeywordsHint'])

@@ -4,8 +4,7 @@ import org.telegram.messenger.AndroidUtilities;
 import android.graphics.Color;
 
 import org.telegram.messenger.FlexConfig;
-import org.telegram.messenger.LiteMode;
-import org.telegram.messenger.SharedConfig;
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 
@@ -16,7 +15,7 @@ public class BlurredBackgroundColorProviderThemed implements BlurredBackgroundCo
     private float alpha;
 
     public BlurredBackgroundColorProviderThemed(Theme.ResourcesProvider resourcesProvider, int backgroundColorId) {
-        this(resourcesProvider, backgroundColorId, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0.85f : 0.76f);
+        this(resourcesProvider, backgroundColorId, -1f);
     }
 
     public BlurredBackgroundColorProviderThemed(Theme.ResourcesProvider resourcesProvider, int backgroundColorId, float alpha) {
@@ -94,7 +93,7 @@ public class BlurredBackgroundColorProviderThemed implements BlurredBackgroundCo
     public void updateColors() {
         themeGeneration = ThemeBind.generation();
         final int color = Theme.getColor(backgroundColorId, resourcesProvider);
-        backgroundColor = FlexConfig.isUiTransparencyDisabled() ? FlexConfig.resolveUiTransparencyColor(color) : Theme.multAlpha(color, alpha);
+        backgroundColor = FlexConfig.resolveUiTransparencyColor(Theme.multAlpha(color, alpha < 0 ? BlurredBackgroundProviderImpl.getGlassAlpha() : alpha));
 
         if (isDark()) {
             strokeColorTop = 0x28FFFFFF;

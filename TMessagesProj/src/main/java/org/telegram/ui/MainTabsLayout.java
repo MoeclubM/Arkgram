@@ -7,8 +7,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
 import android.graphics.Path;
 import android.view.MotionEvent;
 import android.view.View;
@@ -23,15 +21,16 @@ import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
-import android.util.Log;
-
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
+import org.telegram.utils.glass.source.GlassSourceEmpty;
 import org.telegram.ui.Components.glass.GlassTabView;
 
 import java.util.HashSet;
@@ -64,57 +63,56 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private int maxWidthPx;
     private boolean navigationDock;
     private float selectedPosition;
-    private float gestureSelectedPosition;
     private boolean gestureSelection;
     private final FloatValueHolder animatedSelectedPosition = new FloatValueHolder();
     private final SpringAnimation selectedPositionSpring = new SpringAnimation(animatedSelectedPosition);
-    private final RectF navigationLensBounds = new RectF();
     private BlurredBackgroundDrawable navigationLens;
     private float touchDownX, touchDownY;
     private boolean draggingDock;
-    private View selectedOnTouchDown;
 
     {
-        selectedPositionSpring.setSpring(new SpringForce().setStiffness(400).setDampingRatio(0.78f));
+        // The spring is measured in tabs, not pixels. Settle to a fraction of a tab.
+        selectedPositionSpring.setMinimumVisibleChange(0.001f);
+        selectedPositionSpring.setSpring(new SpringForce().setStiffness(480).setDampingRatio(0.86f));
         selectedPositionSpring.addUpdateListener((animation, value, velocity) -> invalidate());
-    }
-
-    public void setNavigationLens(BlurredBackgroundDrawable lens) {
-        navigationLens = lens;
-        lens.setCallback(this);
-    }
-
-    @Override
-    protected boolean verifyDrawable(@NonNull Drawable who) {
-        return who == navigationLens || super.verifyDrawable(who);
     }
 
     public void setNavigationDock() {
         navigationDock = true;
-        selectedTabPositionX.getSpring().setStiffness(1024).setDampingRatio(0.9f);
+        // Reuse the bar's captured glass. A second sample here would replace its tint under the selected tab.
+        navigationLens = new BlurredBackgroundDrawable(GlassSourceEmpty.INSTANCE)
+                .setColorProvider(new BlurredBackgroundProviderBuilder(resourcesProvider)
+                        .setBackgroundColor((r, dark) -> Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, r), dark ? 0.21f : 0.15f))
+                        .setStrokeColorTop(0x99FFFFFF, 0x38FFFFFF)
+                        .setStrokeColorBottom(0x12000000, 0x14FFFFFF)
+                        .setStrokeWidth(dp(0.5f), dp(0.5f))
+                        .build());
     }
 
     public void setSelectedPosition(float position, boolean animated) {
         selectedPosition = position;
-        if (animated) {
+        if (gestureSelection || draggingDock) {
+            return;
+        }
+        if (animated && SharedConfig.animationsEnabled()) {
             selectedPositionSpring.animateToFinalPosition(position);
         } else {
             selectedPositionSpring.cancel();
             animatedSelectedPosition.setValue(position);
+            invalidate();
         }
-        invalidate();
     }
 
     public void setGestureSelectedPosition(float position, boolean allow) {
         if (allow) {
+            gestureSelection = true;
             selectedPositionSpring.cancel();
             animatedSelectedPosition.setValue(position);
+            invalidate();
         } else if (gestureSelection) {
-            selectedPositionSpring.animateToFinalPosition(selectedPosition);
+            gestureSelection = false;
+            setSelectedPosition(selectedPosition, true);
         }
-        gestureSelectedPosition = position;
-        gestureSelection = allow;
-        invalidate();
     }
 
     public void setMaxWidth(int maxWidthPx) {
@@ -377,7 +375,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private void setSkipDrawSelector(boolean skipDrawSelector) {
         drawCustomSelector = skipDrawSelector;
         if (drawCustomSelector) {
-            selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), navigationDock ? 0.12f : 0.09f));
+            selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.09f));
         }
         for (int a = 0, N = getChildCount(); a < N; a++) {
             final View child = getChildAt(a);
@@ -386,7 +384,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             }
 
             if (child instanceof GlassTabView) {
-                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector || navigationDock);
+                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector);
             }
         }
         invalidate();
@@ -400,70 +398,40 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        final float position = Math.max(0, Math.min(visibleChildCount - 1,
-                gestureSelection ? gestureSelectedPosition : animatedSelectedPosition.getValue()));
-        if (navigationDock && !drawCustomSelector) {
-            float centerX = 0;
-            float width = 0;
+        if (navigationDock) {
+            final float position = Math.max(0, Math.min(visibleChildCount - 1, animatedSelectedPosition.getValue()));
+            final float lift = animatorIsScaled.getFloatValue();
+            float center = 0, width = 0;
             int index = 0;
-            for (int a = 0, count = getChildCount(); a < count; a++) {
-                final View child = getChildAt(a);
-                if (!isViewVisible(child)) {
-                    continue;
-                }
-                final float weight = Math.max(0, 1f - Math.abs(index - position));
-                centerX += (child.getX() + child.getWidth() / 2f) * weight;
+            for (int i = 0; i < getChildCount(); i++) {
+                final GlassTabView child = (GlassTabView) getChildAt(i);
+                if (!isViewVisible(child)) continue;
+                final float weight = Math.max(0, 1 - Math.abs(index++ - position));
+                center += getCenterX(child) * weight;
                 width += child.getWidth() * weight;
-                index++;
+                child.setNavigationSelection(weight, lift);
             }
-            final float height = getHeight() - getPaddingTop() - getPaddingBottom();
-            width = Math.min(getWidth() - getPaddingLeft() - getPaddingRight() + dp(8), Math.max(dp(84), width + dp(8)));
-            centerX = Math.max(getPaddingLeft() - dp(4) + width / 2f,
-                    Math.min(getWidth() - getPaddingRight() + dp(4) - width / 2f, centerX));
-            navigationLensBounds.set(centerX - width / 2f, getPaddingTop(),
-                    centerX + width / 2f, getPaddingTop() + height);
-        }
-        if (drawCustomSelector) {
+
+            // Stretch between tabs, keeping the lens inside the outer pill even at the endpoints.
+            final float stretch = 1 - Math.abs(2 * (position - (int) position) - 1);
+            final float halfWidth = width / 2f + dp(5) * stretch + dp(2) * lift;
+            final int top = getPaddingTop() - Math.round(dp(2) * lift);
+            final int bottom = getHeight() - getPaddingBottom() + Math.round(dp(2) * lift);
+            if (navigationLens.getBounds().height() != bottom - top) {
+                navigationLens.setRadius((bottom - top) / 2f);
+            }
+            navigationLens.setBounds(Math.round(center - halfWidth), top, Math.round(center + halfWidth), bottom);
+            navigationLens.draw(canvas);
+        } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
-
-            if (navigationDock) {
-                final float width = Math.min(getWidth() - getPaddingLeft() - getPaddingRight() + dp(8), Math.max(dp(84), sWidth + dp(8)));
-                final float centerX = Math.max(getPaddingLeft() - dp(4) + width / 2f,
-                        Math.min(getWidth() - getPaddingRight() + dp(4) - width / 2f, x));
-                navigationLensBounds.set(centerX - width / 2f, (getHeight() - sHeight) / 2f,
-                        centerX + width / 2f, (getHeight() + sHeight) / 2f);
-            } else {
-                canvas.drawRoundRect(
-                        x - sWidth / 2f, (getHeight() - sHeight) / 2f,
-                        x + sWidth / 2f, (getHeight() + sHeight) / 2f,
-                        sHeight / 2f, sHeight / 2f, selectorPaint);
-            }
-        }
-
-        if (navigationDock) {
-            final float growth = dp(8) * animatorIsScaled.getFloatValue();
-            navigationLensBounds.inset(-growth, -growth);
-            final int top = Math.round(navigationLensBounds.top);
-            final int bottom = Math.round(navigationLensBounds.bottom);
-            if (navigationLens.getBounds().height() != bottom - top) {
-                navigationLens.setRadius(navigationLensBounds.height() / 2f);
-            }
-            navigationLens.setBounds(Math.round(navigationLensBounds.left), top,
-                    Math.round(navigationLensBounds.right), bottom);
-            navigationLens.draw(canvas);
+            canvas.drawRoundRect(
+                    x - sWidth / 2f, (getHeight() - sHeight) / 2f,
+                    x + sWidth / 2f, (getHeight() + sHeight) / 2f,
+                    sHeight / 2f, sHeight / 2f, selectorPaint);
         }
         super.dispatchDraw(canvas);
-    }
-
-    @Override
-    protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (navigationDock) {
-            ((GlassTabView) child).setNavigationLensBounds(navigationLensBounds,
-                    animatorIsScaled.getFloatValue());
-        }
-        return super.drawChild(canvas, child, drawingTime);
     }
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -552,19 +520,13 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         }
 
         if (!end) {
-            if (navigationDock && draggingDock) {
-                selectedTabPositionX.animateToFinalPosition(x);
-            } else {
-                animatedLongSelectedViewCenterX = x;
-                invalidate();
-            }
+            animatedLongSelectedViewCenterX = x;
+            invalidate();
         }
 
         if (found != null) {
             lastLongSelectedView = found;
-            if (!navigationDock || !draggingDock) {
-                setTabSelected(found, true);
-            }
+            setTabSelected(found, true);
 
             if (end) {
                 final float vw = found.getWidth();
@@ -757,57 +719,54 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (navigationDock) {
-            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                touchDownX = ev.getX();
-                touchDownY = ev.getY();
-                selectedOnTouchDown = findSelectedTab();
-                checkPivot(this, ev.getX(), ev.getY());
-                animatorIsScaled.setValue(true, true);
-            } else if (ev.getActionMasked() == MotionEvent.ACTION_MOVE && !draggingDock && !isInLongPress
-                    && Math.abs(ev.getX() - touchDownX) > ViewConfiguration.get(getContext()).getScaledTouchSlop()
-                    && Math.abs(ev.getX() - touchDownX) > Math.abs(ev.getY() - touchDownY)) {
-                draggingDock = true;
-                MotionEvent cancel = MotionEvent.obtain(ev);
-                cancel.setAction(MotionEvent.ACTION_CANCEL);
-                clickHelper.onTouchEvent(this, cancel);
-                super.dispatchTouchEvent(cancel);
-                cancel.recycle();
-                getParent().requestDisallowInterceptTouchEvent(true);
-                AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
-                selectedTabPositionX.cancel();
-                selectedTabPositionOffsetX.cancel();
-                animatedLongSelectedViewCenterX = navigationLensBounds.centerX();
-                animatedLongSelectedViewOffsetX = 0;
-                setSkipDrawSelector(true);
-            }
-            if (draggingDock) {
-                final boolean end = ev.getActionMasked() == MotionEvent.ACTION_UP
-                        || ev.getActionMasked() == MotionEvent.ACTION_CANCEL;
-                checkLongMove(ev.getX(), ev.getY(), false, end);
-                if (end) {
-                    if (ev.getActionMasked() == MotionEvent.ACTION_UP && lastLongSelectedView != null && lastLongSelectedView != selectedOnTouchDown) {
-                        lastLongSelectedView.performClick();
-                    } else if (selectedOnTouchDown != null) {
-                        setTabSelected(selectedOnTouchDown, true);
-                        selectedTabPositionX.animateToFinalPosition(getCenterX(selectedOnTouchDown));
-                    }
-                    draggingDock = false;
-                    lastLongSelectedView = null;
-                    animatorIsScaled.setValue(false, true);
-                    AndroidUtilities.runOnUIThread(restoreDrawSelector, 450);
-                }
-                invalidate();
-                return true;
-            }
-            if (ev.getActionMasked() == MotionEvent.ACTION_UP || ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                animatorIsScaled.setValue(false, true);
-            }
+        if (!navigationDock) {
+            clickHelper.onTouchEvent(this, ev);
+            return super.dispatchTouchEvent(ev);
         }
-        clickHelper.onTouchEvent(this, ev);
-        return super.dispatchTouchEvent(ev);
-    }
 
+        final int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            touchDownX = ev.getX();
+            touchDownY = ev.getY();
+            animatorIsScaled.setValue(true, SharedConfig.animationsEnabled());
+        } else if (action == MotionEvent.ACTION_MOVE && !draggingDock
+                && Math.abs(ev.getX() - touchDownX) > ViewConfiguration.get(getContext()).getScaledTouchSlop()
+                && Math.abs(ev.getX() - touchDownX) > Math.abs(ev.getY() - touchDownY)) {
+            draggingDock = true;
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+            getParent().requestDisallowInterceptTouchEvent(true);
+            selectedPositionSpring.cancel();
+        }
+
+        final boolean end = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
+        if (end) {
+            animatorIsScaled.setValue(false, SharedConfig.animationsEnabled());
+        }
+        if (!draggingDock) {
+            return super.dispatchTouchEvent(ev);
+        }
+
+        // The dock measures equal slots. Keep the finger, icon colors and release spring on one timeline.
+        final float slotWidth = (getWidth() - getPaddingLeft() - getPaddingRight()) / (float) visibleChildCount;
+        final float position = (ev.getX() - getPaddingLeft()) / slotWidth - 0.5f;
+        if (!end) {
+            animatedSelectedPosition.setValue(Math.max(0, Math.min(visibleChildCount - 1, position)));
+            invalidate();
+        } else {
+            if (action == MotionEvent.ACTION_UP) {
+                View target = findNearestVisibleChildByX(ev.getX(), this);
+                if (target != null && target != findSelectedTab()) {
+                    target.performClick();
+                }
+            }
+            draggingDock = false;
+            setSelectedPosition(selectedPosition, true);
+        }
+        return true;
+    }
 
     private static float clampXToChildrenCenters(float x, ViewGroup parent) {
         if (parent == null || parent.getChildCount() == 0) {

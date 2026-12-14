@@ -662,15 +662,17 @@ public class GlassEngine {
     private static int glassSettingsGenerationId;
 
     private static void checkGlassSettings() {
+        final boolean transparency = !FlexConfig.isUiTransparencyDisabled();
         final boolean isBlurEnabled = !FlexConfig.isUiBlurDisabled() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
-        final boolean isLiquidGlassEnabled = !FlexConfig.isUiBlurDisabled() && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+        final boolean isLiquidGlassEnabled = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
 
         final boolean glassSettingsInvalidated = glassSettings == null
+            || glassSettings.isTransparencyEnabled != transparency
             || glassSettings.isBlurEnabled != isBlurEnabled
             || glassSettings.isLiquidGlassEnabled != isLiquidGlassEnabled;
 
         if (glassSettingsInvalidated) {
-            glassSettings = new GlassSettings(isBlurEnabled, isLiquidGlassEnabled);
+            glassSettings = new GlassSettings(isBlurEnabled, isLiquidGlassEnabled, transparency);
             glassSettingsGenerationId++;
         }
     }
