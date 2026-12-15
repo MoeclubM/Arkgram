@@ -1331,6 +1331,7 @@
     <string name="ReviewDemoMessageThree">Tus chats y tu cuenta de Telegram están separados de esta demo.</string>
     <string name="ReviewDemoReply">Estoy probando la demo sin conexión.</string>
     <string name="ReviewDemoCompose">Mensaje de prueba local</string>
+    <string name="FlexInterfaceStyle">Estilo de interfaz</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Funciones personalizadas y accesos directos</string>
     <string name="FlexQuickAccess">Accesos directos</string>

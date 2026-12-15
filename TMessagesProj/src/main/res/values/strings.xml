@@ -11619,6 +11619,7 @@
     <string name="BrowserSettingsOpenModeSystem">System browser</string>
     <string name="BrowserSettingsOpenModeInApp">In-app browser</string>
     <string name="BrowserSettingsOpenModeInfo">Choose how regular web links are opened by default.</string>
+    <string name="FlexInterfaceStyle">Interface style</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Custom features and quick access</string>
     <string name="FlexQuickAccess">Quick Access</string>

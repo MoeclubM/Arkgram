@@ -278,6 +278,7 @@
     <string name="ReviewDemoMessageThree">Демоверсия не связана с вашими чатами и аккаунтом Telegram.</string>
     <string name="ReviewDemoReply">Изучаю демоверсию без сети.</string>
     <string name="ReviewDemoCompose">Локальное сообщение</string>
+    <string name="FlexInterfaceStyle">Стиль интерфейса</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Дополнительные функции и быстрый доступ</string>
     <string name="FlexQuickAccess">Быстрый доступ</string>

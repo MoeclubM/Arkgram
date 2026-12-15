@@ -53,8 +53,9 @@ public class FlexFileManager {
         global.put("forwarding_hide_caption_default", FlexConfig.isForwardingCaptionHiddenByDefault());
         global.put("show_dc_info", FlexConfig.isDcInfoEnabled());
         global.put("hide_main_tabs", FlexConfig.isMainTabsHidden());
-        global.put("disable_ui_transparency", FlexConfig.isUiTransparencyDisabled());
-        global.put("disable_ui_blur", FlexConfig.isUiBlurDisabled());
+        global.put("ui_style", FlexConfig.getUiStyle().name());
+        global.put("disable_ui_transparency", FlexConfig.isUiTransparencyDisabledByUser());
+        global.put("disable_ui_blur", FlexConfig.isUiBlurDisabledByUser());
         global.put("disable_markdown", FlexConfig.isMarkdownDisabled());
         global.put("markdown_parse_links", FlexConfig.isMarkdownParseLinksEnabled());
         global.put("ad_block_enabled", FlexConfig.isAdBlockEnabled());
@@ -105,6 +106,8 @@ public class FlexFileManager {
         }
 
         JsonObject global = root.has("global") && root.get("global").isJsonObject() ? root.getAsJsonObject("global") : root;
+        final FlexConfig.UiStyle style = global.has("ui_style")
+                ? FlexConfig.UiStyle.valueOf(global.get("ui_style").getAsString()) : FlexConfig.getUiStyle();
         if (global.has("download_speed_boost")) {
             FlexConfig.setDownloadSpeedBoost(global.get("download_speed_boost").getAsInt());
         }
@@ -238,6 +241,7 @@ public class FlexFileManager {
         }
 
         AndroidUtilities.runOnUIThread(() -> {
+            FlexConfig.setUiStyle(style);
             GlassEngine.getCurrentGlassSettings();
             Theme.refreshThemeColors();
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainTabsVisibilityToggled);

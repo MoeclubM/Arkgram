@@ -28,6 +28,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.ImageLocation;
@@ -73,6 +74,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private int colorDefault;
     private boolean usePremiumCounter;
     private boolean navigationDock;
+    private int iconSizeDp = 24, badgeTopDp = 10;
     private float navigationSelection;
 
     public void setNavigationSelection(float weight, float lift) {
@@ -120,22 +122,31 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public void setNavigationDockStyle() {
         navigationDock = true;
+        boolean glass = FlexConfig.getUiStyle() == FlexConfig.UiStyle.GLASS;
+        boolean md3 = FlexConfig.getUiStyle() == FlexConfig.UiStyle.MD3;
+        iconSizeDp = glass ? 28 : 24;
+        int top = glass ? 4 : md3 ? 16 : 6;
+        badgeTopDp = top + 8;
+        if (!glass) {
+            setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), Theme.RIPPLE_MASK_ALL));
+        }
         skipDrawSelector = true;
         imageView.clearAnimationDrawable();
         lastIconAnimationRaw = 0;
         checkPlayAnimation(false);
-        imageView.setLayoutParams(LayoutHelper.createFrame(28, 28, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
+        imageView.setLayoutParams(LayoutHelper.createFrame(iconSizeDp, iconSizeDp, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, top, 0, 0));
         textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT,
-                Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 35, 0, 0));
+                Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, glass ? 35 : md3 ? 46 : 32, 0, 0));
         textView.setPadding(dp(4), 0, dp(4), 0);
-        setTextSizeDp(10f);
+        setTextSizeDp(glass ? 10f : 12f);
         setContentDescription(textView.getText());
         imageView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         textView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         if (backupImageView != null) {
             backupImageView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            backupImageView.setRoundRadius(dp(13));
-            backupImageView.setLayoutParams(LayoutHelper.createFrame(26, 26, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 5, 0, 0));
+            int size = glass ? 26 : 24;
+            backupImageView.setRoundRadius(dp(size / 2));
+            backupImageView.setLayoutParams(LayoutHelper.createFrame(size, size, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, glass ? 5 : top, 0, 0));
         }
     }
 
@@ -216,7 +227,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
             final float gap = dpf2(1.33f);
             final float cx = viewWidth / 2f + dpf2(navigationDock ? 13 : 11);
-            final float cy = dpf2(navigationDock ? 12 : 10);
+            final float cy = dpf2(badgeTopDp);
             final float height = dpf2(16);
             final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
             final float rOuter = dpf2(9.333f);
@@ -390,7 +401,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
         final int animationToSet = isSelected ?
             tabAnimation.iconToFilled : tabAnimation.iconToOutline;
-        final int iconSize = navigationDock ? 28 : 24;
+        final int iconSize = iconSizeDp;
 
         if (tabAnimation.endFrameMid != -1) {
             boolean update = lastIsSelected != isSelected;

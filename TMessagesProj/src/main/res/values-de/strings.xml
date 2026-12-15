@@ -1390,6 +1390,7 @@
     <string name="ReviewDemoMessageThree">Deine Telegram-Chats und dein Konto sind von dieser Demo getrennt.</string>
     <string name="ReviewDemoReply">Ich teste die Offline-Demo.</string>
     <string name="ReviewDemoCompose">Lokale Testnachricht</string>
+    <string name="FlexInterfaceStyle">Oberflächenstil</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Eigene Funktionen und Schnellzugriff</string>
     <string name="FlexQuickAccess">Schnellzugriff</string>

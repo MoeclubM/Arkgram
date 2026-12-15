@@ -232,7 +232,27 @@ public class FlexConfig {
         prefs().edit().putBoolean("flex_hide_main_tabs", value).apply();
     }
 
+    public enum UiStyle {
+        GLASS, MD2, MD3
+    }
+
+    // The dock reads the style while drawing. Keep the stored glass preferences independent.
+    private static volatile UiStyle uiStyle = UiStyle.valueOf(prefs().getString("flex_ui_style", UiStyle.GLASS.name()));
+
+    public static UiStyle getUiStyle() {
+        return uiStyle;
+    }
+
+    public static void setUiStyle(UiStyle style) {
+        uiStyle = style;
+        prefs().edit().putString("flex_ui_style", style.name()).apply();
+    }
+
     public static boolean isUiTransparencyDisabled() {
+        return uiStyle != UiStyle.GLASS || isUiTransparencyDisabledByUser();
+    }
+
+    public static boolean isUiTransparencyDisabledByUser() {
         return prefs().getBoolean("flex_disable_ui_transparency", false);
     }
 
@@ -241,6 +261,10 @@ public class FlexConfig {
     }
 
     public static boolean isUiBlurDisabled() {
+        return uiStyle != UiStyle.GLASS || isUiBlurDisabledByUser();
+    }
+
+    public static boolean isUiBlurDisabledByUser() {
         return prefs().getBoolean("flex_disable_ui_blur", false);
     }
 

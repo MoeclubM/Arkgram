@@ -1138,7 +1138,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     }
 
     private void updateMainTabsOffset() {
-        additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
+        additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockHeight()) : 0;
         if (listView != null) {
             ViewCompat.requestApplyInsets(fragmentView);
         }

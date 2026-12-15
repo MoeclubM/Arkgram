@@ -39,8 +39,8 @@ public class FlexTranslateSettingsActivity extends FlexSettingsFragment {
         }
 
         items.add(UItem.asHeader(getString(R.string.TranslateMessages)));
-        items.add(UItem.asCheck(ID_SHOW_BUTTON, getString(R.string.ShowTranslateButton)).setChecked(translateController.isContextTranslateEnabled()));
-        items.add(UItem.asCheck(ID_SHOW_CHAT_BUTTON, getString(R.string.ShowTranslateChatButton)).setChecked(translateController.isChatTranslateEnabled()));
+        items.add(settingSwitch(ID_SHOW_BUTTON, getString(R.string.ShowTranslateButton)).setChecked(translateController.isContextTranslateEnabled()));
+        items.add(settingSwitch(ID_SHOW_CHAT_BUTTON, getString(R.string.ShowTranslateChatButton)).setChecked(translateController.isChatTranslateEnabled()));
         items.add(UItem.asButton(ID_PROVIDER, R.drawable.msg_translate, getString(R.string.FlexTranslationProvider), getProviderTitle()));
         items.add(UItem.asButton(ID_TARGET_LANGUAGE, R.drawable.msg2_language, getString(R.string.FlexTranslationTargetLanguage), TranslateAlert2.capitalFirst(toLanguage)));
         if (FlexConfig.getTranslationProvider() == FlexConfig.TRANSLATION_PROVIDER_DEEPL) {

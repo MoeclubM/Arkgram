@@ -14,6 +14,7 @@
     <string name="ReviewDemoMessageThree">實際的 Telegram 聊天和帳號與此示範無關。</string>
     <string name="ReviewDemoReply">我正在體驗離線示範。</string>
     <string name="ReviewDemoCompose">本機示範訊息</string>
+    <string name="FlexInterfaceStyle">介面風格</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">自訂功能與快速存取</string>
     <string name="FlexQuickAccess">快速存取</string>

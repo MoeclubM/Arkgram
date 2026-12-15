@@ -403,8 +403,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
     @Override
     public View createView(Context context) {
-        additionNavigationBarHeight = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockHeight()) : 0;
+        additionFloatingButtonOffset = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockContentOffset()) : 0;
 
         fragmentView = contentView = new SizeNotifierFrameLayout(context) {
             {
@@ -2846,8 +2846,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             updateTopicsList(false, false);
             updateChatInfo(true);
         } else if (id == NotificationCenter.mainTabsVisibilityToggled) {
-            additionNavigationBarHeight = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-            additionFloatingButtonOffset = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+            additionNavigationBarHeight = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockHeight()) : 0;
+            additionFloatingButtonOffset = parentDialogsActivity != null && parentDialogsActivity.hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockContentOffset()) : 0;
             if (emptyViewContainer != null) {
                 emptyViewContainer.textView.setTranslationY(-navigationBarHeight - additionFloatingButtonOffset);
             }

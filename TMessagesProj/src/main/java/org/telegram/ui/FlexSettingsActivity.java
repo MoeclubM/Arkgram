@@ -5,6 +5,9 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.os.Build;
 import android.view.View;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.NotificationCenter;
@@ -43,6 +46,7 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
     private static final int ID_AD_BLOCK = 20;
     private static final int ID_PLUS_ONE_SEND_MODE = 21;
     private static final int ID_LIQUID_GLASS = 22;
+    private static final int ID_INTERFACE_STYLE = 23;
     private static final int ID_CHAT = 100;
     private static final int ID_DATA = 101;
     private static final int ID_LANGUAGE = 102;
@@ -55,6 +59,10 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(SettingCell.Factory.of(ID_INTERFACE_STYLE, IconBackgroundColors.SAND_GOLD.top, IconBackgroundColors.SAND_GOLD.bottom,
+                R.drawable.settings_features, getString(R.string.FlexInterfaceStyle), null, styleNames()[FlexConfig.getUiStyle().ordinal()]));
+        items.add(UItem.asShadow(null));
+
         items.add(UItem.asHeader(getString(R.string.DataSettings)));
         addDataItems(items);
         items.add(UItem.asShadow(getString(R.string.FlexDefaultVideoQualityInfo)));
@@ -68,7 +76,7 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
         items.add(UItem.asShadow(getString(R.string.FlexForwardingSettingsInfo) + "\n\n" + getString(R.string.FlexDisableNoForwardsRestrictionsInfo)));
 
         items.add(UItem.asHeader(getString(R.string.Calls)));
-        items.add(UItem.asCheck(ID_DISABLE_WEBRTC, getString(R.string.FlexDisableWebrtc)).setChecked(FlexConfig.isWebRtcDisabled()));
+        items.add(settingSwitch(ID_DISABLE_WEBRTC, getString(R.string.FlexDisableWebrtc)).setChecked(FlexConfig.isWebRtcDisabled()));
         items.add(UItem.asShadow(getString(R.string.FlexFeaturesInfo)));
 
         items.add(UItem.asHeader(getString(R.string.ChangeChannelNameColor2)));
@@ -87,6 +95,9 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_INTERFACE_STYLE:
+                showStyleDialog();
+                break;
             case ID_ENHANCED_DOWNLOAD:
                 showDownloadSpeedBoostDialog();
                 break;
@@ -192,11 +203,40 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
         return false;
     }
 
+    private String[] styleNames() {
+        return new String[]{getString(R.string.LiteOptionsLiquidGlass), "Material Design 2", "Material Design 3"};
+    }
+
+    private void showStyleDialog() {
+        String title = getString(R.string.FlexInterfaceStyle);
+        android.content.DialogInterface.OnClickListener select = (dialog, which) -> {
+            dialog.dismiss();
+            FlexConfig.UiStyle style = FlexConfig.UiStyle.values()[which];
+            if (style == FlexConfig.getUiStyle()) return;
+            FlexConfig.setUiStyle(style);
+            GlassEngine.getCurrentGlassSettings();
+            // Rebuild the open settings and the tabs beneath them, preserving the fragment stack.
+            AndroidUtilities.runOnUIThread(() -> parentLayout.rebuildAllFragmentViews(true, true));
+        };
+        if (useSimpleActionBar()) {
+            AlertDialog.Builder builder = settingsDialog();
+            builder.setTitle(title);
+            builder.setItems(styleNames(), select);
+            showDialog(builder.create());
+        } else {
+            showDialog(new MaterialAlertDialogBuilder(materialContext(getContext(), resourceProvider))
+                    .setTitle(title)
+                    .setSingleChoiceItems(styleNames(), FlexConfig.getUiStyle().ordinal(), select)
+                    .setNegativeButton(getString(R.string.Cancel), null)
+                    .create());
+        }
+    }
+
     private void addDataItems(ArrayList<UItem> items) {
         items.add(UItem.asButton(ID_ENHANCED_DOWNLOAD, R.drawable.msg_speed, getString(R.string.FlexEnhancedDownload), getDownloadSpeedBoostTitle()));
         items.add(UItem.asButton(ID_DEFAULT_VIDEO_QUALITY, R.drawable.video_settings, getString(R.string.FlexDefaultVideoQuality), getDefaultVideoQualityTitle()));
-        items.add(UItem.asCheck(ID_DEFAULT_PHOTO_QUALITY, getString(R.string.FlexDefaultPhotoQuality)).setChecked(SharedConfig.photoHighQualityDefault));
-        items.add(UItem.asCheck(ID_AUTO_RETRY_FAILED_MEDIA, getString(R.string.FlexAutoRetryFailedMedia)).setChecked(SharedConfig.autoRetryFailedMediaDownloads));
+        items.add(settingSwitch(ID_DEFAULT_PHOTO_QUALITY, getString(R.string.FlexDefaultPhotoQuality)).setChecked(SharedConfig.photoHighQualityDefault));
+        items.add(settingSwitch(ID_AUTO_RETRY_FAILED_MEDIA, getString(R.string.FlexAutoRetryFailedMedia)).setChecked(SharedConfig.autoRetryFailedMediaDownloads));
         items.add(SettingCell.Factory.of(ID_FILE_MANAGEMENT, IconBackgroundColors.SAND_ALT.top, IconBackgroundColors.SAND_ALT.bottom, R.drawable.settings_folders, getString(R.string.FlexFileManagement)));
     }
 
@@ -204,28 +244,29 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
         items.add(SettingCell.Factory.of(ID_TRANSLATE, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.FlexTranslationSettings)));
         items.add(SettingCell.Factory.of(ID_MARKDOWN, IconBackgroundColors.SAND_GOLD.top, IconBackgroundColors.SAND_GOLD.bottom, R.drawable.settings_policy, getString(R.string.FlexMarkdownSettings)));
         items.add(SettingCell.Factory.of(ID_AD_BLOCK, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.FlexAdBlockSettings)));
-        items.add(UItem.asCheck(ID_LAZY_ATTACH_CAMERA, getString(R.string.FlexLazyAttachCamera)).setChecked(SharedConfig.lazyAttachCamera));
-        items.add(UItem.asCheck(ID_DISABLE_CHANNEL_SWIPE_NEXT, getString(R.string.FlexDisableChannelSwipeNext)).setChecked(SharedConfig.disableChannelSwipeNext));
+        items.add(settingSwitch(ID_LAZY_ATTACH_CAMERA, getString(R.string.FlexLazyAttachCamera)).setChecked(SharedConfig.lazyAttachCamera));
+        items.add(settingSwitch(ID_DISABLE_CHANNEL_SWIPE_NEXT, getString(R.string.FlexDisableChannelSwipeNext)).setChecked(SharedConfig.disableChannelSwipeNext));
     }
 
     private void addForwardingItems(ArrayList<UItem> items) {
         items.add(UItem.asButton(ID_PLUS_ONE_SEND_MODE, R.drawable.msg_filled_plus, getString(R.string.FlexPlusOneSendMode), getPlusOneSendModeTitle()));
-        items.add(UItem.asCheck(ID_FORWARD_HIDE_SOURCE, getString(R.string.FlexForwardHideSourceDefault)).setChecked(FlexConfig.isForwardingSourceHiddenByDefault()));
-        items.add(UItem.asCheck(ID_FORWARD_HIDE_CAPTION, getString(R.string.FlexForwardHideCaptionDefault)).setChecked(FlexConfig.isForwardingCaptionHiddenByDefault()));
-        items.add(UItem.asCheck(ID_DISABLE_NO_FORWARDS_RESTRICTIONS, getString(R.string.FlexDisableNoForwardsRestrictions)).setChecked(FlexConfig.isNoForwardsRestrictionsDisabled()));
+        items.add(settingSwitch(ID_FORWARD_HIDE_SOURCE, getString(R.string.FlexForwardHideSourceDefault)).setChecked(FlexConfig.isForwardingSourceHiddenByDefault()));
+        items.add(settingSwitch(ID_FORWARD_HIDE_CAPTION, getString(R.string.FlexForwardHideCaptionDefault)).setChecked(FlexConfig.isForwardingCaptionHiddenByDefault()));
+        items.add(settingSwitch(ID_DISABLE_NO_FORWARDS_RESTRICTIONS, getString(R.string.FlexDisableNoForwardsRestrictions)).setChecked(FlexConfig.isNoForwardsRestrictionsDisabled()));
     }
 
     private void addAppearanceItems(ArrayList<UItem> items) {
-        items.add(UItem.asCheck(ID_HIDE_MAIN_TABS, getString(R.string.FlexHideMainTabs)).setChecked(FlexConfig.isMainTabsHidden()));
-        items.add(UItem.asCheck(ID_SHOW_DC_INFO, getString(R.string.FlexShowDcInfo)).setChecked(FlexConfig.isDcInfoEnabled()));
+        items.add(settingSwitch(ID_HIDE_MAIN_TABS, getString(R.string.FlexHideMainTabs)).setChecked(FlexConfig.isMainTabsHidden()));
+        items.add(settingSwitch(ID_SHOW_DC_INFO, getString(R.string.FlexShowDcInfo)).setChecked(FlexConfig.isDcInfoEnabled()));
+        if (!useSimpleActionBar()) return;
         if (Build.VERSION.SDK_INT >= 33 && SharedConfig.canBlurChat()) {
             // Show the saved choice even while battery saving temporarily suspends effects.
             boolean liquid = LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS) && LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR)
                     && !FlexConfig.isUiBlurDisabled() && !FlexConfig.isUiTransparencyDisabled();
-            items.add(UItem.asCheck(ID_LIQUID_GLASS, getString(R.string.LiteOptionsLiquidGlass)).setChecked(liquid));
+            items.add(settingSwitch(ID_LIQUID_GLASS, getString(R.string.LiteOptionsLiquidGlass)).setChecked(liquid));
         }
-        items.add(UItem.asCheck(ID_DISABLE_UI_TRANSPARENCY, getString(R.string.FlexDisableUiTransparency)).setChecked(FlexConfig.isUiTransparencyDisabled()));
-        items.add(UItem.asCheck(ID_DISABLE_UI_BLUR, getString(R.string.FlexDisableUiBlur)).setChecked(FlexConfig.isUiBlurDisabled()));
+        items.add(settingSwitch(ID_DISABLE_UI_TRANSPARENCY, getString(R.string.FlexDisableUiTransparency)).setChecked(FlexConfig.isUiTransparencyDisabled()));
+        items.add(settingSwitch(ID_DISABLE_UI_BLUR, getString(R.string.FlexDisableUiBlur)).setChecked(FlexConfig.isUiBlurDisabled()));
     }
 
     private void addGeneralItems(ArrayList<UItem> items) {

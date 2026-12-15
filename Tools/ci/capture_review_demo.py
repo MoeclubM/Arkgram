@@ -79,7 +79,7 @@ if __name__ == '__main__':
     settings_bounds = list(map(int, re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', settings_tab.attrib['bounds']).groups()))
     subprocess.run(['adb', 'shell', 'input', 'swipe', str((chat_bounds[0] + chat_bounds[2]) // 2),
                     str((chat_bounds[1] + chat_bounds[3]) // 2), str((settings_bounds[0] + settings_bounds[2]) // 2),
-                    str((settings_bounds[1] + settings_bounds[3]) // 2), '300'], check=True)
+                    str((settings_bounds[1] + settings_bounds[3]) // 2), '650'], check=True)
     settings = screen('03-demo-settings-drag', strings['FlexLlmSettings'])
     tap(settings, strings['MainTabsContacts'])
     contacts = screen('03-demo-contacts', strings['ReviewDemoContactOne'])
@@ -111,7 +111,39 @@ if __name__ == '__main__':
     subprocess.run(['adb', 'shell', 'input', 'keyevent', '4'], check=True)
     settings = screen(None, strings['FlexLlmSettings'])
     tap(settings, strings['FlexSettings'])
-    screen('10-arkgram-settings', strings['FlexFileManagement'])
+    preferences = screen('10-arkgram-settings', strings['FlexFileManagement'])
+    for style, label in [('md2', 'Material Design 2'), ('md3', 'Material Design 3'),
+                         ('glass', strings['LiteOptionsLiquidGlass'])]:
+        tap(preferences, strings['FlexInterfaceStyle'])
+        chooser = screen(style + '-chooser', label)
+        tap(chooser, label)
+        preferences = screen(style + '-settings', strings['FlexFileManagement'])
+        assert any(n.get('text') == label for n in preferences.iter('node')), 'Style selection did not update'
+        if style == 'glass':
+            break
+
+        # Rebuild the parent screen, preserving the active tab and its actions.
+        subprocess.run(['adb', 'shell', 'input', 'keyevent', '4'], check=True)
+        settings = screen(style + '-dock', strings['FlexLlmSettings'])
+        tap(settings, strings['FlexAdBlockSettings'])
+        rules = screen(style + '-rules', strings['FlexAdBlockAddKeyword'])
+        switch = next(n for n in rules.iter('node') if n.get('text') == strings['FlexAdBlockEnabled'])
+        assert switch.get('checkable') == 'true', 'Material switch must expose its checked state'
+        tap(rules, strings['FlexAdBlockEnabled'])
+        changed = screen(style + '-toggled', strings['FlexAdBlockAddKeyword'])
+        assert any(n.get('text') == strings['FlexAdBlockEnabled'] and n.get('checked') != switch.get('checked')
+                   for n in changed.iter('node')), 'Switch did not toggle'
+        tap(changed, strings['FlexAdBlockEnabled'])
+        tap(screen(None, strings['FlexAdBlockAddKeyword']), strings['FlexAdBlockAddKeyword'])
+        editor = screen(style + '-editor', strings['Add'])
+        assert any(n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true'
+                   for n in editor.iter('node')), 'Material keyword field must receive focus'
+        tap(editor, strings['Cancel'])
+        screen(None, strings['FlexAdBlockKeywordsHint'])
+        subprocess.run(['adb', 'shell', 'input', 'keyevent', '4'], check=True)
+        settings = screen(None, strings['FlexLlmSettings'])
+        tap(settings, strings['FlexSettings'])
+        preferences = screen(None, strings['FlexFileManagement'])
     for _ in range(2):
         subprocess.run(['adb', 'shell', 'input', 'swipe', '540', '1520', '540', '300', '300'], check=True)
     screen('11-scrolled-settings', strings['FlexQuickAccess'])

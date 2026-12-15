@@ -53,8 +53,8 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         ArrayList<String> keywords = FlexConfig.getAdBlockKeywords();
 
-        items.add(UItem.asCheck(ID_ENABLE, getString(R.string.FlexAdBlockEnabled)).setChecked(FlexConfig.isAdBlockEnabled()));
-        items.add(UItem.asCheck(ID_SPONSORED, getString(R.string.FlexBlockSponsoredAds)).setChecked(FlexConfig.isSponsoredAdBlockEnabled()));
+        items.add(settingSwitch(ID_ENABLE, getString(R.string.FlexAdBlockEnabled)).setChecked(FlexConfig.isAdBlockEnabled()));
+        items.add(settingSwitch(ID_SPONSORED, getString(R.string.FlexBlockSponsoredAds)).setChecked(FlexConfig.isSponsoredAdBlockEnabled()));
 
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.FlexAdBlockKeywords)));

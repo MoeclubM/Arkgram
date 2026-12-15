@@ -1431,8 +1431,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     }
 
     private void updateMainTabsOffset() {
-        additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockHeight()) : 0;
+        additionFloatingButtonOffset = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockContentOffset()) : 0;
         if (otherItem != null) {
             otherItem.setVisibility(FlexConfig.isMainTabsHidden() ? View.VISIBLE : View.GONE);
         }

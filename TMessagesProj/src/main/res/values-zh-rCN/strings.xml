@@ -14,6 +14,7 @@
     <string name="ReviewDemoMessageThree">你的真实 Telegram 聊天和账号与此演示相互独立。</string>
     <string name="ReviewDemoReply">我正在体验离线演示。</string>
     <string name="ReviewDemoCompose">本地演示消息</string>
+    <string name="FlexInterfaceStyle">界面风格</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">自定义功能与快捷入口</string>
     <string name="FlexQuickAccess">快捷入口</string>

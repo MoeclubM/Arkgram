@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
+import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -29,31 +30,41 @@ public class ReviewDemoActivity extends BaseFragment {
     private static final int[] MESSAGES = {R.string.ReviewDemoMessageOne, R.string.ReviewDemoMessageTwo, R.string.ReviewDemoMessageThree};
     private SectionsScrollView scroll;
     private LinearLayout content;
+    private int currentPage;
     private MainTabsLayout navigation;
     private final GlassTabView[] tabs = new GlassTabView[4];
 
     @Override
     protected boolean useSimpleActionBar() {
-        return true;
+        return FlexConfig.getUiStyle() == FlexConfig.UiStyle.GLASS;
     }
 
     @Override
     protected SectionsScrollView getScrollViewForSimpleGlass() {
-        return scroll;
+        return useSimpleActionBar() ? scroll : null;
     }
 
     @Override
     public View createView(Context context) {
         setHasOwnBackground(true);
-        simpleActionBar.setTitle(getString(R.string.ReviewDemoTitle));
-        simpleActionBar.setSubtitle(getString(R.string.ReviewDemoOffline));
-        simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+        final boolean glass = useSimpleActionBar();
+        ActionBar.ActionBarMenuOnItemClick back = new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) finishFragment();
             }
-        });
+        };
+        if (glass) {
+            simpleActionBar.setTitle(getString(R.string.ReviewDemoTitle));
+            simpleActionBar.setSubtitle(getString(R.string.ReviewDemoOffline));
+            simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
+            simpleActionBar.setActionBarMenuOnItemClick(back);
+        } else {
+            actionBar.setTitle(getString(R.string.ReviewDemoTitle));
+            actionBar.setSubtitle(getString(R.string.ReviewDemoOffline));
+            actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+            actionBar.setActionBarMenuOnItemClick(back);
+        }
 
         FrameLayout root = new FrameLayout(context);
         fragmentView = root;
@@ -62,20 +73,20 @@ public class ReviewDemoActivity extends BaseFragment {
         scroll = new SectionsScrollView(context, content, getResourceProvider());
         scroll.setDrawBackground(true);
         // The last row clears the dock at rest, but scrolls under its live glass.
-        content.setPadding(dp(12), dp(12), dp(12), dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+        content.setPadding(dp(12), dp(12), dp(12), dp(MainTabsLayout.dockHeight()));
         scroll.addView(content);
         root.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         navigation = new MainTabsLayout(context, getResourceProvider());
         navigation.setNavigationDock();
-        navigation.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4),
-                dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
-        navigation.setMaxWidth(dp(380));
-        BlurredBackgroundDrawable background = getBaseSimpleGlass().factory.create(navigation,
-                BlurredBackgroundProviderImpl.mainTabs(getResourceProvider()));
-        background.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN));
-        background.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
-        navigation.setBackground(background);
+        int sideMargin = glass ? 11 : 0;
+        if (glass) {
+            BlurredBackgroundDrawable background = getBaseSimpleGlass().factory.create(navigation,
+                    BlurredBackgroundProviderImpl.mainTabs(getResourceProvider()));
+            background.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN));
+            background.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+            navigation.setBackground(background);
+        }
         GlassTabView.TabAnimation[] icons = {GlassTabView.TabAnimation.CHATS, GlassTabView.TabAnimation.CONTACTS,
                 GlassTabView.TabAnimation.SETTINGS, GlassTabView.TabAnimation.CONTACTS};
         int[] titles = {R.string.MainTabsChats, R.string.MainTabsContacts, R.string.Settings, R.string.MainTabsProfile};
@@ -88,12 +99,13 @@ public class ReviewDemoActivity extends BaseFragment {
             navigation.setViewVisible(tabs[i], true, false);
         }
         root.addView(navigation, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT,
-                DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 11, 0, 11, 0));
-        showPage(0);
+                MainTabsLayout.dockHeight(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, sideMargin, 0, sideMargin, 0));
+        showPage(currentPage);
         return fragmentView;
     }
 
     private void showPage(int position) {
+        currentPage = position;
         navigation.setSelectedPosition(position, content.getChildCount() > 0);
         navigation.setTabSelected(tabs[position], true);
         content.removeAllViews();

@@ -291,6 +291,7 @@
     <string name="ReviewDemoMessageThree">Ваші чати й обліковий запис Telegram відокремлено від демоверсії.</string>
     <string name="ReviewDemoReply">Я вивчаю демоверсію без мережі.</string>
     <string name="ReviewDemoCompose">Локальне повідомлення</string>
+    <string name="FlexInterfaceStyle">Стиль інтерфейсу</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Додаткові функції та швидкий доступ</string>
     <string name="FlexQuickAccess">Швидкий доступ</string>

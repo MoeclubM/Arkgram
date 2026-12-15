@@ -121,6 +121,15 @@ public class GlassEngine {
 
     private View rootView;
 
+    // A switch to a standard app bar removes the entire simple glass hierarchy.
+    public void clearSimpleViews() {
+        setRoot(null);
+        viewPositionStates.clear();
+        themedSourceColorStates.clear();
+        glassInvalidationListener = null;
+        setExternalCapturePosition(null);
+    }
+
     public void setRoot(View root) {
         if (rootView != root) {
             if (rootView != null) {

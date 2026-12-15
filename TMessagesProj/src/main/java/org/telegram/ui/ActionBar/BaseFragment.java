@@ -425,6 +425,13 @@ public abstract class BaseFragment {
         if (simpleActionBar != null) {
             AndroidUtilities.removeFromParent(simpleActionBar);
             simpleActionBar = null;
+            // Drop the old capture and its views when rebuilding with a standard action bar.
+            if (!useSimpleActionBar()) {
+                glassEngine.clearSimpleViews();
+                simpleGlass = null;
+                listViewForSimpleGlass = null;
+                navigationBarFadeView = null;
+            }
         }
         clearSheets();
         parentLayout = null;
@@ -496,7 +503,7 @@ public abstract class BaseFragment {
 
     /**
      * Screens with simple glass header return true to get {@link #simpleActionBar} instead of {@link #actionBar}.
-     * Warn: the result must not change after the fragment is created.
+     * Keep the result stable until the entire view hierarchy is rebuilt.
      */
     protected boolean useSimpleActionBar() {
         return false;

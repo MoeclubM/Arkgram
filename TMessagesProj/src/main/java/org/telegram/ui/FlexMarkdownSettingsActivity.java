@@ -23,8 +23,8 @@ public class FlexMarkdownSettingsActivity extends FlexSettingsFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asCheck(ID_DISABLE_MARKDOWN, getString(R.string.FlexDisableMarkdown)).setChecked(FlexConfig.isMarkdownDisabled()));
-        items.add(UItem.asCheck(ID_PARSE_LINKS, getString(R.string.FlexMarkdownParseLinks)).setChecked(FlexConfig.isMarkdownParseLinksEnabled()));
+        items.add(settingSwitch(ID_DISABLE_MARKDOWN, getString(R.string.FlexDisableMarkdown)).setChecked(FlexConfig.isMarkdownDisabled()));
+        items.add(settingSwitch(ID_PARSE_LINKS, getString(R.string.FlexMarkdownParseLinks)).setChecked(FlexConfig.isMarkdownParseLinksEnabled()));
         items.add(UItem.asShadow(getString(R.string.FlexMarkdownInfo)));
     }
 

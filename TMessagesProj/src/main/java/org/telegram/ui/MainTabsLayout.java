@@ -24,9 +24,11 @@ import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AnimatedLinearLayout;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
@@ -65,6 +67,22 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     private int maxWidthPx;
     private boolean navigationDock;
+    private FlexConfig.UiStyle dockStyle;
+
+    // Page insets and the dock use the same dimensions in dp, including the glass shadow.
+    public static int dockHeight() {
+        switch (FlexConfig.getUiStyle()) {
+            case MD2: return 56;
+            case MD3: return 80;
+            default: return DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS;
+        }
+    }
+
+    public static int dockContentOffset() {
+        return FlexConfig.getUiStyle() == FlexConfig.UiStyle.GLASS
+                ? DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN : dockHeight();
+    }
+
     private float selectedPosition;
     private boolean gestureSelection;
     private final FloatValueHolder animatedSelectedPosition = new FloatValueHolder();
@@ -84,6 +102,20 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     public void setNavigationDock() {
         navigationDock = true;
+        dockStyle = FlexConfig.getUiStyle();
+        if (dockStyle == FlexConfig.UiStyle.MD2) {
+            ThemeBind.backgroundColor(this, Theme.key_windowBackgroundWhite, resourcesProvider);
+            setElevation(dp(8));
+            return;
+        }
+        if (dockStyle == FlexConfig.UiStyle.MD3) {
+            ThemeBind.backgroundColor(this, ThemeBind.blend(Theme.key_windowBackgroundWhite, Theme.key_glass_tabSelected, 0.06f), resourcesProvider);
+            setElevation(dp(3));
+            return;
+        }
+        int inset = dp(DialogsActivity.MAIN_TABS_MARGIN + 4);
+        setPadding(inset, inset, inset, inset);
+        setMaxWidth(dp(360 + DialogsActivity.MAIN_TABS_MARGIN * 2));
         // Move one soft reflection with the finger without creating a shader or sampling the page on every move.
         touchLight = new Paint(Paint.ANTI_ALIAS_FLAG);
         touchLight.setShader(new RadialGradient(0, 0, dp(58), 0xFFFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
@@ -142,7 +174,8 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
         final int maxTotalWidthForTabs = width - getPaddingLeft() - getPaddingRight();
         if (navigationDock) {
-            measureTabTexts(10f);
+            float textSize = dockStyle == FlexConfig.UiStyle.GLASS ? 10f : 12f;
+            measureTabTexts(textSize);
             int index = 0;
             int left = 0;
             for (int a = 0, count = getChildCount(); a < count; a++) {
@@ -155,7 +188,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
                     left = right;
                     index++;
                 }
-                child.setTextSizeDp(10f);
+                child.setTextSizeDp(textSize);
                 child.measure(MeasureSpec.makeMeasureSpec(tabsWidth[a], MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(tabHeight, MeasureSpec.EXACTLY));
             }
@@ -420,23 +453,30 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
                 child.setNavigationSelection(weight, lift);
             }
 
-            // Stretch between tabs, keeping the lens inside the outer pill even at the endpoints.
-            final float stretch = 1 - Math.abs(2 * (position - (int) position) - 1);
-            final float halfWidth = width / 2f + dp(5) * stretch + dp(2) * lift;
-            final int top = getPaddingTop() - Math.round(dp(2) * lift);
-            final int bottom = getHeight() - getPaddingBottom() + Math.round(dp(2) * lift);
-            if (navigationLens.getBounds().height() != bottom - top) {
-                navigationLens.setRadius((bottom - top) / 2f);
-            }
-            navigationLens.setBounds(Math.round(center - halfWidth), top, Math.round(center + halfWidth), bottom);
-            navigationLens.draw(canvas);
-            if (lift > 0 && navigationLens.getGlassSettings().isLiquidGlassEnabled) {
-                canvas.save();
-                canvas.clipPath(navigationLens.getPath());
-                canvas.translate(touchX, touchY - dp(8));
-                touchLight.setAlpha(Math.round(88 * lift));
-                canvas.drawCircle(0, 0, dp(58), touchLight);
-                canvas.restore();
+            if (dockStyle == FlexConfig.UiStyle.MD3) {
+                // Material 3 highlights the icon only. MD2 relies on icon and label tint.
+                float half = Math.min(dp(32), width / 2f - dp(4));
+                selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.18f));
+                canvas.drawRoundRect(center - half, dp(12), center + half, dp(44), dp(16), dp(16), selectorPaint);
+            } else if (dockStyle == FlexConfig.UiStyle.GLASS) {
+                // Stretch between tabs, keeping the lens inside the outer pill even at the endpoints.
+                final float stretch = 1 - Math.abs(2 * (position - (int) position) - 1);
+                final float halfWidth = width / 2f + dp(5) * stretch + dp(2) * lift;
+                final int top = getPaddingTop() - Math.round(dp(2) * lift);
+                final int bottom = getHeight() - getPaddingBottom() + Math.round(dp(2) * lift);
+                if (navigationLens.getBounds().height() != bottom - top) {
+                    navigationLens.setRadius((bottom - top) / 2f);
+                }
+                navigationLens.setBounds(Math.round(center - halfWidth), top, Math.round(center + halfWidth), bottom);
+                navigationLens.draw(canvas);
+                if (lift > 0 && navigationLens.getGlassSettings().isLiquidGlassEnabled) {
+                    canvas.save();
+                    canvas.clipPath(navigationLens.getPath());
+                    canvas.translate(touchX, touchY - dp(8));
+                    touchLight.setAlpha(Math.round(88 * lift));
+                    canvas.drawCircle(0, 0, dp(58), touchLight);
+                    canvas.restore();
+                }
             }
         } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
@@ -749,8 +789,12 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         if (action == MotionEvent.ACTION_DOWN) {
             touchDownX = ev.getX();
             touchDownY = ev.getY();
-            animatorIsScaled.setValue(true, SharedConfig.animationsEnabled());
-        } else if (action == MotionEvent.ACTION_MOVE && !draggingDock
+            // Reserve horizontal drags before the parent can start a back gesture on the first move.
+            getParent().requestDisallowInterceptTouchEvent(true);
+            if (dockStyle == FlexConfig.UiStyle.GLASS) {
+                animatorIsScaled.setValue(true, SharedConfig.animationsEnabled());
+            }
+        } else if ((action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP) && !draggingDock
                 && Math.abs(ev.getX() - touchDownX) > ViewConfiguration.get(getContext()).getScaledTouchSlop()
                 && Math.abs(ev.getX() - touchDownX) > Math.abs(ev.getY() - touchDownY)) {
             draggingDock = true;
@@ -758,7 +802,6 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             cancel.setAction(MotionEvent.ACTION_CANCEL);
             super.dispatchTouchEvent(cancel);
             cancel.recycle();
-            getParent().requestDisallowInterceptTouchEvent(true);
             selectedPositionSpring.cancel();
         }
 
@@ -769,6 +812,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         if (!draggingDock) {
             boolean handled = super.dispatchTouchEvent(ev);
             if (action == MotionEvent.ACTION_DOWN && !handled) {
+                getParent().requestDisallowInterceptTouchEvent(false);
                 animatorIsScaled.setValue(false, false);
             }
             return handled;

@@ -1099,6 +1099,7 @@
     <string name="ReviewDemoMessageThree">Je eigen Telegram-chats en account staan los van deze demo.</string>
     <string name="ReviewDemoReply">Ik probeer de offline demo.</string>
     <string name="ReviewDemoCompose">Lokaal demobericht</string>
+    <string name="FlexInterfaceStyle">Interfacestijl</string>
     <string name="FlexSettings">ArkGram</string>
     <string name="FlexSettingsInfo">Eigen functies en snelkoppelingen</string>
     <string name="FlexQuickAccess">Snelle toegang</string>

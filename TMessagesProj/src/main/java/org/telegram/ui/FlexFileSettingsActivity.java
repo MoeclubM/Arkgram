@@ -10,6 +10,7 @@ import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.FlexFileManager;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
@@ -103,11 +104,15 @@ public class FlexFileSettingsActivity extends FlexSettingsFragment {
     }
 
     private void importSettings(Uri uri) {
+        FlexConfig.UiStyle previous = FlexConfig.getUiStyle();
         Utilities.globalQueue.postRunnable(() -> {
             try {
                 FlexFileManager.importSettings(uri, currentAccount);
                 AndroidUtilities.runOnUIThread(() -> {
                     if (getParentActivity() != null) {
+                        if (previous != FlexConfig.getUiStyle()) {
+                            parentLayout.rebuildAllFragmentViews(true, true);
+                        }
                         BulletinFactory.of(this).createSuccessBulletin(getString(R.string.FlexFileImported)).show();
                     }
                 });

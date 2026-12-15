@@ -1895,8 +1895,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	}
 
 	private void updateMainTabsOffset() {
-		additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-		additionFloatingButtonOffset = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+		additionNavigationBarHeight = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockHeight()) : 0;
+		additionFloatingButtonOffset = hasMainTabs && !FlexConfig.isMainTabsHidden() ? dp(MainTabsLayout.dockContentOffset()) : 0;
 		updateOtherItemVisibility();
 		if (listView != null) {
 			checkUi_listViewPadding();
