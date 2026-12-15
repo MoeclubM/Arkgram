@@ -12,8 +12,10 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.IconBackgroundColors;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.SettingsActivity.SettingCell;
 import org.telegram.utils.glass.GlassEngine;
 
 import java.util.ArrayList;
@@ -195,13 +197,13 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
         items.add(UItem.asButton(ID_DEFAULT_VIDEO_QUALITY, R.drawable.video_settings, getString(R.string.FlexDefaultVideoQuality), getDefaultVideoQualityTitle()));
         items.add(UItem.asCheck(ID_DEFAULT_PHOTO_QUALITY, getString(R.string.FlexDefaultPhotoQuality)).setChecked(SharedConfig.photoHighQualityDefault));
         items.add(UItem.asCheck(ID_AUTO_RETRY_FAILED_MEDIA, getString(R.string.FlexAutoRetryFailedMedia)).setChecked(SharedConfig.autoRetryFailedMediaDownloads));
-        items.add(UItem.asButton(ID_FILE_MANAGEMENT, R.drawable.msg2_data, getString(R.string.FlexFileManagement)));
+        items.add(SettingCell.Factory.of(ID_FILE_MANAGEMENT, IconBackgroundColors.SAND_ALT.top, IconBackgroundColors.SAND_ALT.bottom, R.drawable.settings_folders, getString(R.string.FlexFileManagement)));
     }
 
     private void addChatItems(ArrayList<UItem> items) {
-        items.add(UItem.asButton(ID_TRANSLATE, R.drawable.msg_translate, getString(R.string.FlexTranslationSettings)));
-        items.add(UItem.asButton(ID_MARKDOWN, R.drawable.menu_feature_code, getString(R.string.FlexMarkdownSettings)));
-        items.add(UItem.asButton(ID_AD_BLOCK, R.drawable.msg_block, getString(R.string.FlexAdBlockSettings)));
+        items.add(SettingCell.Factory.of(ID_TRANSLATE, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.FlexTranslationSettings)));
+        items.add(SettingCell.Factory.of(ID_MARKDOWN, IconBackgroundColors.SAND_GOLD.top, IconBackgroundColors.SAND_GOLD.bottom, R.drawable.settings_policy, getString(R.string.FlexMarkdownSettings)));
+        items.add(SettingCell.Factory.of(ID_AD_BLOCK, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.FlexAdBlockSettings)));
         items.add(UItem.asCheck(ID_LAZY_ATTACH_CAMERA, getString(R.string.FlexLazyAttachCamera)).setChecked(SharedConfig.lazyAttachCamera));
         items.add(UItem.asCheck(ID_DISABLE_CHANNEL_SWIPE_NEXT, getString(R.string.FlexDisableChannelSwipeNext)).setChecked(SharedConfig.disableChannelSwipeNext));
     }
@@ -227,14 +229,14 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
     }
 
     private void addGeneralItems(ArrayList<UItem> items) {
-        items.add(UItem.asButton(ID_LLM_SETTINGS, R.drawable.outline_ai_translate2, getString(R.string.FlexLlmSettings)));
+        items.add(SettingCell.Factory.of(ID_LLM_SETTINGS, IconBackgroundColors.SAND.top, IconBackgroundColors.SAND.bottom, R.drawable.settings_features, getString(R.string.FlexLlmSettings)));
     }
 
     private void addQuickAccessItems(ArrayList<UItem> items) {
-        items.add(UItem.asButton(ID_CHAT, R.drawable.msg2_discussion, getString(R.string.ChatSettings)));
-        items.add(UItem.asButton(ID_DATA, R.drawable.msg2_data, getString(R.string.DataSettings)));
-        items.add(UItem.asButton(ID_LANGUAGE, R.drawable.msg2_language, getString(R.string.Language)));
-        items.add(UItem.asButton(ID_NOTIFICATIONS, R.drawable.msg_notifications, getString(R.string.NotificationsAndSounds)));
+        items.add(SettingCell.Factory.of(ID_CHAT, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.ChatSettings)));
+        items.add(SettingCell.Factory.of(ID_DATA, IconBackgroundColors.SAND_DEEP.top, IconBackgroundColors.SAND_DEEP.bottom, R.drawable.settings_data, getString(R.string.DataSettings)));
+        items.add(SettingCell.Factory.of(ID_LANGUAGE, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.Language)));
+        items.add(SettingCell.Factory.of(ID_NOTIFICATIONS, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.NotificationsAndSounds)));
     }
 
     private void refreshItems() {
@@ -247,7 +249,7 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
             getString(R.string.FlexDownloadSpeedBoostAverage),
             getString(R.string.FlexDownloadSpeedBoostExtreme)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexEnhancedDownload));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setDownloadSpeedBoost(which);
@@ -285,7 +287,7 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
         for (int i = 0; i < values.length; ++i) {
             items[i] = getDefaultVideoQualityTitle(values[i]);
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexDefaultVideoQuality));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setDefaultVideoQuality(values[which]);
@@ -316,7 +318,7 @@ public class FlexSettingsActivity extends FlexSettingsFragment {
             getString(R.string.FlexPlusOneMessageOnly),
             getString(R.string.FlexPlusOneWithForward)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexPlusOneSendMode));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setPlusOneMessageOnly(which == 0);

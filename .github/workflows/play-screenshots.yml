@@ -44,9 +44,13 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - uses: android-actions/setup-android@v4.0.1
-        if: inputs.release_run_id == '' && inputs.ui_apk_run_id == ''
         with:
-          packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
+          packages: "platforms;android-36 build-tools;36.0.0 ${{ (inputs.release_run_id == '' && inputs.ui_apk_run_id == '') && 'ndk;27.2.12479018 cmake;3.22.1' || '' }}"
+      - name: Prepare Android shader check
+        run: |
+          android_jar="$ANDROID_HOME/platforms/android-36/android.jar"
+          javac --release 8 -cp "$android_jar" -d "$RUNNER_TEMP" Tools/ci/CheckGlassShaders.java
+          "$ANDROID_HOME/build-tools/36.0.0/d8" --min-api 33 --lib "$android_jar" --output glass-check.jar "$RUNNER_TEMP/CheckGlassShaders.class"
       - name: Build release UI for the x86_64 emulator
         if: inputs.release_run_id == '' && inputs.ui_apk_run_id == ''
         run: |
@@ -105,9 +109,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          disable-animations: true
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
+            adb push glass-check.jar TMessagesProj/src/main/res/raw/liquid_glass_shader.agsl TMessagesProj/src/main/res/raw/liquid_glass_arrow_shader.agsl /data/local/tmp/
+            adb shell CLASSPATH=/data/local/tmp/glass-check.jar app_process /system/bin CheckGlassShaders /data/local/tmp/liquid_glass_shader.agsl /data/local/tmp/liquid_glass_arrow_shader.agsl
             adb install -g universal.apk
             if [ "${{ inputs.verify_reviewer_login }}" = "true" ]; then test -n "$REVIEW_LOGIN_CODE"; python3 Tools/ci/verify_reviewer_login.py; fi
             python3 Tools/ci/capture_review_demo.py

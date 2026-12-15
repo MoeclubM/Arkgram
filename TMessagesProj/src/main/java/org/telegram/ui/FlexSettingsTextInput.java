@@ -21,7 +21,6 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AlertsCreator;
@@ -30,7 +29,7 @@ import org.telegram.ui.Components.LayoutHelper;
 final class FlexSettingsTextInput {
 
     // Match AlertsCreator's text dialogs, retaining password, numeric and multiline input modes.
-    static void show(BaseFragment fragment, String title, String info, String hint, String value, int inputType,
+    static void show(FlexSettingsFragment fragment, String title, String info, String hint, String value, int inputType,
                      @StringRes int positiveLabel, @StringRes int clearLabel, Utilities.Callback<String> onSave) {
         Context context = fragment.getContext();
         if (context == null) {
@@ -67,7 +66,7 @@ final class FlexSettingsTextInput {
 
         LinearLayout container = new LinearLayout(context);
         container.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 20, 9, 20, 9));
-        AlertDialog.Builder builder = new AlertDialog.Builder(context, resources);
+        AlertDialog.Builder builder = fragment.settingsDialog();
         builder.setTitle(title);
         builder.setMessage(info);
         builder.makeCustomMaxHeight();
@@ -103,6 +102,12 @@ final class FlexSettingsTextInput {
             });
         }
         dialog.setOnShowListener(d -> {
+            // A filled primary action distinguishes save from cancel and clear without replacing the theme accent.
+            View save = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            int accent = Theme.getColor(Theme.key_dialogButton, resources);
+            ThemeBind.selectorBackground(save, Theme.createSimpleSelectorRoundRectDrawable(dp(20),
+                    Theme.multAlpha(accent, 0.13f), Theme.multAlpha(accent, 0.24f)),
+                    ThemeBind.multAlpha(Theme.key_dialogButton, 0.13f), ThemeBind.multAlpha(Theme.key_dialogButton, 0.24f), resources);
             editText.requestFocus();
             AndroidUtilities.showKeyboard(editText);
         });

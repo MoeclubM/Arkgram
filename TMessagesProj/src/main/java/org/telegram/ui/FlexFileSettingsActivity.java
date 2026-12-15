@@ -78,7 +78,7 @@ public class FlexFileSettingsActivity extends FlexSettingsFragment {
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexFileImportConfirmTitle));
         builder.setMessage(getString(R.string.FlexFileImportConfirmText));
         builder.setPositiveButton(getString(R.string.Import), (dialog, which) -> importSettings(uri));

@@ -122,7 +122,7 @@ public class FlexLlmProviderSettingsActivity extends FlexSettingsFragment {
             for (int i = 0; i < models.size(); ++i) {
                 items[i] = models.get(i);
             }
-            AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+            AlertDialog.Builder builder = settingsDialog();
             builder.setTitle(getString(R.string.FlexLlmFetchModels));
             builder.setItems(items, (dialog, which) -> {
                 addModel(models.get(which));
@@ -142,7 +142,7 @@ public class FlexLlmProviderSettingsActivity extends FlexSettingsFragment {
         for (int i = 0; i < values.length; ++i) {
             items[i] = FlexLlmFeatureSettingsActivity.getApiTypeTitle(values[i]);
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexLlmApiType));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setProviderApiType(provider, values[which]);
@@ -152,7 +152,7 @@ public class FlexLlmProviderSettingsActivity extends FlexSettingsFragment {
     }
 
     private void showRemoveModelDialog(String model) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexLlmModel));
         builder.setMessage(model);
         builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {

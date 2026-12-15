@@ -106,3 +106,12 @@ if __name__ == '__main__':
     editor = screen(None, strings['FlexAdBlockKeywordHint'])
     tap(editor, strings['Cancel'])
     screen(None, strings['FlexAdBlockKeywordsHint'])
+
+    # Capture the main settings at rest and with rows behind the floating title.
+    subprocess.run(['adb', 'shell', 'input', 'keyevent', '4'], check=True)
+    settings = screen(None, strings['FlexLlmSettings'])
+    tap(settings, strings['FlexSettings'])
+    screen('10-arkgram-settings', strings['FlexFileManagement'])
+    for _ in range(2):
+        subprocess.run(['adb', 'shell', 'input', 'swipe', '540', '1520', '540', '300', '300'], check=True)
+    screen('11-scrolled-settings', strings['FlexQuickAccess'])

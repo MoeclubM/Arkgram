@@ -43,5 +43,12 @@ half4 main(in float2 fragCoord) {
   // on a small shape the edge samples past the far side: stay within the shape, whatever the grid of a downsampled node
   uv = clamp(uv, center - size + 0.5, center + size - 0.5);
 
-  return srcOver(half4(foreground_color_premultiplied), img.eval(uv));
+  // The existing surface normal picks up a top-left reflection and a dimmer opposite rim.
+  // Leave the flat center untouched, including its premultiplied alpha.
+  half4 glass = srcOver(half4(foreground_color_premultiplied), img.eval(uv));
+  half light = dot(normal.xy, half2(-0.60, -0.80));
+  half edge = n_cos2 * n_cos2;
+  half shine = edge * (0.24 * max(light, 0.0) + 0.09 * max(-light, 0.0));
+  glass.rgb = mix(glass.rgb, half3(glass.a), shine);
+  return glass;
 }

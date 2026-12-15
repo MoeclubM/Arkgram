@@ -56,8 +56,9 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         items.add(UItem.asCheck(ID_ENABLE, getString(R.string.FlexAdBlockEnabled)).setChecked(FlexConfig.isAdBlockEnabled()));
         items.add(UItem.asCheck(ID_SPONSORED, getString(R.string.FlexBlockSponsoredAds)).setChecked(FlexConfig.isSponsoredAdBlockEnabled()));
 
+        items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.FlexAdBlockKeywords)));
-        items.add(UItem.asButton(ID_ADD_KEYWORD, R.drawable.menu_tag_filter, getString(R.string.FlexAdBlockAddKeyword)));
+        items.add(UItem.asButton(ID_ADD_KEYWORD, R.drawable.menu_tag_filter, getString(R.string.FlexAdBlockAddKeyword)).accent());
         if (keywords.isEmpty()) {
             items.add(UItem.asShadow(getString(R.string.FlexLlmNotSet)));
         } else {
@@ -77,6 +78,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         }
         items.add(UItem.asButton(ID_CLEAR_RULES, R.drawable.msg_delete, getString(R.string.FlexAdBlockClearRules), String.valueOf(FlexConfig.getAdBlockRuleCount())).red());
 
+        items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.FlexTelegramBlocklist)));
         items.add(UItem.asButton(ID_CLEAR_TELEGRAM_BLOCKLIST, R.drawable.msg_delete, getString(R.string.FlexClearTelegramBlocklist), getTelegramBlocklistSummary()).red());
         items.add(UItem.asShadow(getString(R.string.FlexAdBlockInfo)));
@@ -142,7 +144,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.Delete));
         builder.setMessage(keyword);
         builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
@@ -168,7 +170,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexAdBlockClearRules));
         builder.setMessage(getString(R.string.FlexAdBlockClearRulesConfirm));
         builder.setPositiveButton(getString(R.string.Clear), (dialog, which) -> {
@@ -185,7 +187,7 @@ public class FlexAdBlockSettingsActivity extends FlexSettingsFragment implements
         if (getContext() == null) {
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexClearTelegramBlocklist));
         builder.setMessage(getString(R.string.FlexClearTelegramBlocklistConfirm));
         builder.setPositiveButton(getString(R.string.Clear), (dialog, which) -> {

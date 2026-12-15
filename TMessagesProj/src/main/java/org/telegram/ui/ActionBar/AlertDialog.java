@@ -2496,6 +2496,12 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return this;
         }
 
+        // Use the same tint strength for native blur and the one-shot screen capture.
+        public Builder setBlurredBackground(boolean enabled, float opacity) {
+            alertDialog.blurAlpha = alertDialog.blurOpacity = opacity;
+            return setBlurredBackground(enabled);
+        }
+
         public Builder setAdditionalHorizontalPadding(int padding) {
             alertDialog.additioanalHorizontalPadding = padding;
             return this;

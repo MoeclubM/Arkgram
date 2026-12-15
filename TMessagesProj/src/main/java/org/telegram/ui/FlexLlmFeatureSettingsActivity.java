@@ -167,7 +167,7 @@ public class FlexLlmFeatureSettingsActivity extends FlexSettingsFragment {
             BulletinFactory.of(this).createErrorBulletin(getString(R.string.FlexLlmNoModelsConfigured)).show();
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexLlmModel));
         builder.setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
             setModelRef(refs.get(which));

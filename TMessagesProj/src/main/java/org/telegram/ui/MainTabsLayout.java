@@ -8,6 +8,8 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,8 +32,9 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
-import org.telegram.utils.glass.source.GlassSourceEmpty;
+import org.telegram.ui.Components.blur3.drawable.GlassRim;
 import org.telegram.ui.Components.glass.GlassTabView;
+import org.telegram.utils.glass.source.GlassSourceEmpty;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -67,6 +70,8 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private final FloatValueHolder animatedSelectedPosition = new FloatValueHolder();
     private final SpringAnimation selectedPositionSpring = new SpringAnimation(animatedSelectedPosition);
     private BlurredBackgroundDrawable navigationLens;
+    private Paint touchLight;
+    private float touchX, touchY;
     private float touchDownX, touchDownY;
     private boolean draggingDock;
 
@@ -79,13 +84,16 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     public void setNavigationDock() {
         navigationDock = true;
+        // Move one soft reflection with the finger without creating a shader or sampling the page on every move.
+        touchLight = new Paint(Paint.ANTI_ALIAS_FLAG);
+        touchLight.setShader(new RadialGradient(0, 0, dp(58), 0xFFFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
         // Reuse the bar's captured glass. A second sample here would replace its tint under the selected tab.
-        navigationLens = new BlurredBackgroundDrawable(GlassSourceEmpty.INSTANCE)
+        navigationLens = new BlurredBackgroundDrawable(GlassSourceEmpty.INSTANCE).setLightAngle(GlassRim.LIGHT_TOP_LEFT)
                 .setColorProvider(new BlurredBackgroundProviderBuilder(resourcesProvider)
                         .setBackgroundColor((r, dark) -> Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, r), dark ? 0.21f : 0.15f))
-                        .setStrokeColorTop(0x99FFFFFF, 0x38FFFFFF)
+                        .setStrokeColorTop(0xC0FFFFFF, 0x60FFFFFF)
                         .setStrokeColorBottom(0x12000000, 0x14FFFFFF)
-                        .setStrokeWidth(dp(0.5f), dp(0.5f))
+                        .setStrokeWidth(AndroidUtilities.dpf2(1f), AndroidUtilities.dpf2(0.6f))
                         .build());
     }
 
@@ -422,6 +430,14 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             }
             navigationLens.setBounds(Math.round(center - halfWidth), top, Math.round(center + halfWidth), bottom);
             navigationLens.draw(canvas);
+            if (lift > 0 && navigationLens.getGlassSettings().isLiquidGlassEnabled) {
+                canvas.save();
+                canvas.clipPath(navigationLens.getPath());
+                canvas.translate(touchX, touchY - dp(8));
+                touchLight.setAlpha(Math.round(88 * lift));
+                canvas.drawCircle(0, 0, dp(58), touchLight);
+                canvas.restore();
+            }
         } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
@@ -725,6 +741,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         }
 
         final int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+            touchX = ev.getX();
+            touchY = ev.getY();
+            invalidate();
+        }
         if (action == MotionEvent.ACTION_DOWN) {
             touchDownX = ev.getX();
             touchDownY = ev.getY();
@@ -746,7 +767,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             animatorIsScaled.setValue(false, SharedConfig.animationsEnabled());
         }
         if (!draggingDock) {
-            return super.dispatchTouchEvent(ev);
+            boolean handled = super.dispatchTouchEvent(ev);
+            if (action == MotionEvent.ACTION_DOWN && !handled) {
+                animatorIsScaled.setValue(false, false);
+            }
+            return handled;
         }
 
         // The dock measures equal slots. Keep the finger, icon colors and release spring on one timeline.

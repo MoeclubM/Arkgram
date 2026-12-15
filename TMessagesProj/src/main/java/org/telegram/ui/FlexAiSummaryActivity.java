@@ -128,7 +128,7 @@ public class FlexAiSummaryActivity extends FlexSettingsFragment {
             getString(R.string.FlexAiSummaryRecentMessages),
             getString(R.string.FlexAiSummaryTimeRange)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexAiSummaryScopeMode));
         builder.setItems(items, (dialog, which) -> {
             scopeMode = which;
@@ -162,7 +162,7 @@ public class FlexAiSummaryActivity extends FlexSettingsFragment {
             getString(R.string.FlexAiSummaryLast7Days),
             getString(R.string.FlexAiSummaryCustomRange)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexAiSummaryTimeRange));
         builder.setItems(items, (dialog, which) -> {
             timePreset = which;

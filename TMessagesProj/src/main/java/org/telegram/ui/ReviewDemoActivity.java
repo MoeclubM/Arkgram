@@ -8,38 +8,47 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DialogCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+import org.telegram.ui.Components.SectionsScrollView;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.ui.Components.glass.GlassTabView;
-import org.telegram.utils.glass.source.GlassSourceColor;
 
 /** Local sample data. Never activates a UserConfig or creates a Telegram session. */
 public class ReviewDemoActivity extends BaseFragment {
     public static final String PHONE = "12025550100";
     private static final int[] NAMES = {R.string.ReviewDemoContactOne, R.string.ReviewDemoContactTwo, R.string.ReviewDemoContactThree};
     private static final int[] MESSAGES = {R.string.ReviewDemoMessageOne, R.string.ReviewDemoMessageTwo, R.string.ReviewDemoMessageThree};
+    private SectionsScrollView scroll;
     private LinearLayout content;
     private MainTabsLayout navigation;
     private final GlassTabView[] tabs = new GlassTabView[4];
 
     @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
+    protected SectionsScrollView getScrollViewForSimpleGlass() {
+        return scroll;
+    }
+
+    @Override
     public View createView(Context context) {
-        actionBar.setTitle(getString(R.string.ReviewDemoTitle));
-        actionBar.setSubtitle(getString(R.string.ReviewDemoOffline));
-        actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+        setHasOwnBackground(true);
+        simpleActionBar.setTitle(getString(R.string.ReviewDemoTitle));
+        simpleActionBar.setSubtitle(getString(R.string.ReviewDemoOffline));
+        simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) finishFragment();
@@ -48,23 +57,22 @@ public class ReviewDemoActivity extends BaseFragment {
 
         FrameLayout root = new FrameLayout(context);
         fragmentView = root;
-        root.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        ScrollView scroll = new ScrollView(context);
-        content = new LinearLayout(context);
+        content = new SectionsScrollView.SectionsLinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
+        scroll = new SectionsScrollView(context, content, getResourceProvider());
+        scroll.setDrawBackground(true);
+        // The last row clears the dock at rest, but scrolls under its live glass.
+        content.setPadding(dp(12), dp(12), dp(12), dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
         scroll.addView(content);
-        root.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT,
-                Gravity.TOP, 0, 0, 0, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+        root.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         navigation = new MainTabsLayout(context, getResourceProvider());
         navigation.setNavigationDock();
         navigation.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4),
                 dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
         navigation.setMaxWidth(dp(380));
-        GlassSourceColor source = new GlassSourceColor();
-        source.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(source);
-        BlurredBackgroundDrawable background = factory.create(navigation, BlurredBackgroundProviderImpl.mainTabs(getResourceProvider()));
+        BlurredBackgroundDrawable background = getBaseSimpleGlass().factory.create(navigation,
+                BlurredBackgroundProviderImpl.mainTabs(getResourceProvider()));
         background.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN));
         background.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
         navigation.setBackground(background);

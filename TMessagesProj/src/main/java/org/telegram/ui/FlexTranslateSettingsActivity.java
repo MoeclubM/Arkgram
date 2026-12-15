@@ -97,7 +97,7 @@ public class FlexTranslateSettingsActivity extends FlexSettingsFragment {
             getString(R.string.FlexTranslationProviderDeepL),
             getString(R.string.FlexTranslationProviderLlm)
         };
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexTranslationProvider));
         builder.setItems(items, (dialog, which) -> {
             FlexConfig.setTranslationProvider(which);
@@ -114,7 +114,7 @@ public class FlexTranslateSettingsActivity extends FlexSettingsFragment {
             items[i] = languages.get(i).displayName;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        AlertDialog.Builder builder = settingsDialog();
         builder.setTitle(getString(R.string.FlexTranslationTargetLanguage));
         builder.setItems(items, (dialog, which) -> {
             TranslateAlert2.setToLanguage(languages.get(which).code);
