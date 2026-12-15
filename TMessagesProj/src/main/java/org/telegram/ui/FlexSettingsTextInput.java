@@ -23,7 +23,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.FlexConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
@@ -63,8 +62,6 @@ final class FlexSettingsTextInput {
             editText = field;
         } else {
             TextInputLayout box = new TextInputLayout(themed);
-            box.setBoxBackgroundMode(FlexConfig.getUiStyle() == FlexConfig.UiStyle.MD3
-                    ? TextInputLayout.BOX_BACKGROUND_FILLED : TextInputLayout.BOX_BACKGROUND_OUTLINE);
             box.setHint(hint);
             editText = new TextInputEditText(box.getContext());
             box.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -72,7 +69,7 @@ final class FlexSettingsTextInput {
         }
         editText.setSingleLine(!multiline);
         editText.setInputType(inputType);
-        editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        editText.setTextSize(glass ? TypedValue.COMPLEX_UNIT_DIP : TypedValue.COMPLEX_UNIT_SP, 16);
         // Keep endpoint punctuation, masked keys and numbers ordered even in RTL dialogs.
         int variation = inputType & InputType.TYPE_MASK_VARIATION;
         boolean ltr = (inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER

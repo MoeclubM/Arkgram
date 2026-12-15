@@ -91,11 +91,13 @@ abstract class FlexSettingsFragment extends UniversalFragment {
         @Override
         public FrameLayout createView(Context context, RecyclerListView list, int account, int guid, Theme.ResourcesProvider resources) {
             FrameLayout row = new FrameLayout(context);
+            // Telegram's LinearLayoutManager defaults to WRAP_CONTENT on both axes.
+            row.setLayoutParams(new RecyclerView.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
             Context themed = materialContext(context, resources);
             SwitchCompat control = FlexConfig.getUiStyle() == FlexConfig.UiStyle.MD3
                     ? new MaterialSwitch(themed) : new SwitchMaterial(themed);
             control.setLayoutDirection(LocaleController.isRTL ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-            control.setPadding(dp(20), dp(8), dp(16), dp(8));
+            control.setPaddingRelative(dp(20), dp(8), dp(16), dp(8));
             control.setMinHeight(dp(52));
             control.setSwitchPadding(dp(12));
             control.setTextSize(16);

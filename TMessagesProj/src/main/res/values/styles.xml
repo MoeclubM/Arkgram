@@ -3,23 +3,38 @@
 
     <!-- Apply Material themes only to ArkGram controls, matching the app's day/night palette. -->
     <style name="ArkMaterial2" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="textInputStyle">@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox</item>
         <item name="colorPrimary">#876230</item>
         <item name="colorSecondary">#876230</item>
     </style>
     <style name="ArkMaterial2Dark" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="textInputStyle">@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox</item>
         <item name="colorPrimary">#F4DDAF</item>
         <item name="colorSecondary">#F4DDAF</item>
     </style>
     <style name="ArkMaterial3" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#876230</item>
         <item name="colorSecondary">#876230</item>
+        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.FilledBox</item>
         <item name="colorSurface">#FFFBF5</item>
+        <item name="colorSurfaceContainerHigh">#F6F0E7</item>
+        <item name="colorSurfaceContainerHighest">#EDE6DC</item>
+        <item name="colorSurfaceVariant">#EDE6DC</item>
+        <item name="colorOnSurfaceVariant">#534535</item>
+        <item name="colorOutline">#827465</item>
         <item name="colorOnSurface">#211C16</item>
     </style>
     <style name="ArkMaterial3Dark" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">#F4DDAF</item>
         <item name="colorSecondary">#F4DDAF</item>
+        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.FilledBox</item>
         <item name="colorSurface">#211E19</item>
+        <item name="colorSurfaceContainerHigh">#302B24</item>
+        <item name="colorSurfaceContainerHighest">#3C352D</item>
+        <item name="colorSurfaceVariant">#494136</item>
+        <item name="colorOnSurfaceVariant">#D7C8B6</item>
+        <item name="colorOutline">#A29483</item>
+        <item name="colorOnPrimary">#412D0E</item>
         <item name="colorOnSurface">#F1EAE0</item>
     </style>
 

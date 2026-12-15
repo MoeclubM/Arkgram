@@ -129,12 +129,21 @@ if __name__ == '__main__':
         rules = screen(style + '-rules', strings['FlexAdBlockAddKeyword'])
         switch = next(n for n in rules.iter('node') if n.get('text') == strings['FlexAdBlockEnabled'])
         assert switch.get('checkable') == 'true', 'Material switch must expose its checked state'
+        # The native switches must fill their section even with short translated labels.
+        add_row = next(n for n in rules.iter('node') if n.get('text') == strings['FlexAdBlockAddKeyword'])
+        edges = re.findall(r'\d+', add_row.get('bounds'))[::2]
+        for n in rules.iter('node'):
+            if n.get('checkable') == 'true':
+                assert re.findall(r'\d+', n.get('bounds'))[::2] == edges, 'Switch is narrower than the list'
         tap(rules, strings['FlexAdBlockEnabled'])
         changed = screen(style + '-toggled', strings['FlexAdBlockAddKeyword'])
         assert any(n.get('text') == strings['FlexAdBlockEnabled'] and n.get('checked') != switch.get('checked')
                    for n in changed.iter('node')), 'Switch did not toggle'
         tap(changed, strings['FlexAdBlockEnabled'])
-        tap(screen(None, strings['FlexAdBlockAddKeyword']), strings['FlexAdBlockAddKeyword'])
+        restored = screen(None, strings['FlexAdBlockAddKeyword'])
+        assert any(n.get('text') == strings['FlexAdBlockEnabled'] and n.get('checked') == switch.get('checked')
+                   for n in restored.iter('node')), 'Original switch value was not restored'
+        tap(restored, strings['FlexAdBlockAddKeyword'])
         editor = screen(style + '-editor', strings['Add'])
         assert any(n.get('class') == 'android.widget.EditText' and n.get('focused') == 'true'
                    for n in editor.iter('node')), 'Material keyword field must receive focus'

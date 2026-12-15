@@ -11636,7 +11636,7 @@
     <string name="FlexDefaultVideoQuality">Default Video Resolution</string>
     <string name="FlexDefaultVideoQualityInfo">Choose the default quality tier for media that offers multiple video qualities. Per-media manual quality choices still take priority.</string>
     <string name="FlexDefaultPhotoQuality">Send Photos in High Quality by Default</string>
-    <string name="FlexAutoRetryFailedMedia">Automatically Retry Failed Media Downloads</string>
+    <string name="FlexAutoRetryFailedMedia">Auto-Retry Failed Media Downloads</string>
     <string name="FlexDisableChannelSwipeNext">Disable Channel Swipe-To-Next</string>
     <string name="FlexLazyAttachCamera">Open Attach Camera Only After Tap</string>
     <string name="FlexDisableWebrtc">Disable WebRTC</string>
